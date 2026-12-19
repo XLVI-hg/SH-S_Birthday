@@ -28,13 +28,86 @@ main{position:relative;z-index:1}
 .speck{border-radius:100%;box-shadow:0 0 6px 1px #ffc88d6b}
 .sparkle{clip-path:polygon(50% 0,59% 36%,72% 46%,100% 50%,68% 57%,58% 68%,50% 100%,43% 67%,32% 56%,0 50%,36% 44%,43% 35%)}
 @keyframes twinkle{from{opacity:.24;transform:scale(.75)}to{opacity:.96;transform:scale(1.08)}}
+/* Always-on atmosphere. The light and branch layers move even without scrolling. */
 #dust,#aura{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-#aura{background:radial-gradient(ellipse at 33% 30%,#e868942e,transparent 57%),radial-gradient(ellipse at 80% 75%,#ef9b7333,transparent 55%);opacity:.25;will-change:opacity}
-#drift{z-index:3;contain:strict;transition:opacity .7s}
-#drift>div{position:absolute;top:0;left:0;will-change:transform;transform:translateY(-100px)}
-#drift svg{overflow:hidden}
-#drift .soft{filter:blur(1px)}
-.mailing #drift{opacity:.65}
+#aura::before,#aura::after{
+  content:"";position:absolute;inset:0;will-change:transform,opacity;
+  background:radial-gradient(ellipse 55% 43% at 38% 34%,#ff74964a,transparent 100%);
+  animation:roseLight 6.4s ease-in-out infinite alternate
+}
+#aura::after{
+  background:radial-gradient(ellipse 52% 45% at 65% 65%,#ff9c6940,transparent 100%);
+  animation:peachLight 7.9s -3.2s ease-in-out infinite alternate
+}
+@keyframes roseLight{
+  from{opacity:.35;transform:translate3d(-16%,-10%,0)}
+  to{opacity:1;transform:translate3d(20%,18%,0)}
+}
+@keyframes peachLight{
+  from{opacity:.95;transform:translate3d(15%,10%,0)}
+  to{opacity:.36;transform:translate3d(-19%,-25%,0)}
+}
+#dust b{animation:riseGlow 6s ease-in-out infinite alternate}
+#dust b:nth-child(even){animation-duration:8s;animation-delay:-4.5s;animation-direction:alternate-reverse}
+#dust b:nth-child(3n){animation-duration:4.9s;animation-delay:-2.2s}
+#dust .speck:nth-child(3n){animation:glint var(--t) ease-in-out infinite alternate}
+@keyframes riseGlow{
+  from{transform:translate3d(-14px,50px,0) scale(.72)}
+  to{transform:translate3d(23px,-55px,0) scale(1.28)}
+}
+@keyframes glint{0%{opacity:.12}100%{opacity:1}}
+.bough svg{transform-origin:6% 9%;animation:sway 4.3s -.9s ease-in-out infinite alternate}
+.bough-bottom svg{animation-delay:-3.4s;animation-duration:5.1s}
+@keyframes sway{
+  from{transform:rotate(-2.9deg)}
+  to{transform:rotate(3.1deg)}
+}
+#drift{z-index:3;transition:opacity .7s}
+#drift>div{
+  position:absolute;top:0;opacity:var(--alpha);
+  animation:petalFall var(--travel) var(--lead) linear infinite both
+}
+#drift i,#drift svg{display:block;width:100%;height:auto}
+#drift i{animation:crossBreeze var(--arc) var(--lead) ease-in-out infinite alternate}
+#drift svg{animation:petalSpin var(--spin) var(--lead) linear infinite}
+#drift .floating-flower svg{animation-name:flowerSpin}
+#drift>div:nth-child(3n) svg{animation-direction:reverse}
+#drift>div:nth-child(2n) i{animation-direction:alternate-reverse}
+@keyframes petalFall{
+  from{transform:translate3d(0,-44px,0)}
+  to{transform:translate3d(0,calc(100vh + 54px),0)}
+}
+@keyframes crossBreeze{
+  from{transform:translate3d(calc(-1 * var(--reach)),0,0)}
+  to{transform:translate3d(var(--reach),0,0)}
+}
+@keyframes petalSpin{
+  0%{transform:rotate(0deg) scaleX(.88)}
+  24%{transform:rotate(86deg) scaleX(.44)}
+  54%{transform:rotate(192deg) scaleX(1)}
+  78%{transform:rotate(284deg) scaleX(.55)}
+  100%{transform:rotate(360deg) scaleX(.88)}
+}
+@keyframes flowerSpin{
+  0%{transform:rotate(0deg) scale(.95)}
+  52%{transform:rotate(188deg) scale(1.07)}
+  100%{transform:rotate(360deg) scale(.95)}
+}
+@media(max-width:660px){#drift>div:nth-child(n+21){display:none}}
+.mailing #drift{opacity:.81}
+.reading.down #drift{opacity:.74}
+/* Reduced motion retains a visible, short breeze, with no full-screen sweep. */
+.soft-motion #drift>div{top:var(--rest);animation:localBreeze var(--arc) var(--lead) ease-in-out infinite alternate}
+.soft-motion #drift i,.soft-motion #drift svg{animation:none}
+.soft-motion .bough svg{animation:smallSway 5.4s ease-in-out infinite alternate}
+.soft-motion #dust b{animation:none}
+.soft-motion #aura::before,.soft-motion #aura::after{animation:lightPulse 4s ease-in-out infinite alternate}
+@keyframes localBreeze{
+  from{transform:translate3d(-5px,-6px,0) rotate(-13deg);opacity:calc(.46 * var(--alpha))}
+  to{transform:translate3d(5px,6px,0) rotate(13deg);opacity:var(--alpha)}
+}
+@keyframes smallSway{from{transform:rotate(-.7deg)}to{transform:rotate(.7deg)}}
+@keyframes lightPulse{from{opacity:.25}to{opacity:.93}}
 #motionChoice{position:fixed;right:calc(max(env(safe-area-inset-right),clamp(16px,2.6vw,40px)) + 54px);top:calc(env(safe-area-inset-top) + clamp(16px,3.7vh,36px));z-index:6;min-height:43px;padding:0 15px;color:#fff0e5;border-radius:24px;border:1px solid #ffdfdc58;background:#57233ede;font-size:.88rem}
 @media(max-width:700px){#motionChoice{right:68px;top:calc(env(safe-area-inset-top) + 16px);min-height:42px}}
 .round{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:1px solid #ffdfdc4d;background:#713b5094;backdrop-filter:blur(12px);box-shadow:0 5px 20px #20071429;transition:background .3s,transform .3s}
@@ -278,9 +351,6 @@ dialog.photo{border-radius:3px;width:min(90vw,540px)}
 #story .reveal{transition-property:transform}
 #story .reveal:not(.shown){opacity:0}
 #story button.reveal:focus-visible,#story .reveal:has(button:focus-visible){opacity:1!important;translate:none!important}
-#sky .bough{will-change:transform}
-#sky .bough-top{transform-origin:50% 50%}
-#sky .bough-bottom{transform-origin:50% 50%}
 .reading.down #sky .bough{opacity:.26}
 /* Soft mode keeps fades, glowing lights and visible petals without sweeping motion. */
 .soft-motion #lock.leaving,.soft-motion #open,.soft-motion #bloom,.soft-motion .envelope,
@@ -294,4 +364,4 @@ dialog.photo{border-radius:3px;width:min(90vw,540px)}
 .soft-motion #mail.fading #loading :is(em,.bar){translate:none}
 .soft-motion dialog[open]{animation:arrive .42s ease both}
 .soft-motion #fire{animation:none}
-.soft-motion #drift{opacity:.65}
+.soft-motion #drift{opacity:.94}

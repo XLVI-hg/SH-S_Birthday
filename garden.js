@@ -112,68 +112,36 @@ const Garden = (() => {
     });
   }
 
-  // A single clock drives the drifting petals. Their layer sits outside the fixed
-  // background so it stays visible over the envelope and around the reading area.
-  function startBreeze(preference){
-    const layer=document.getElementById('drift'),light=document.getElementById('aura');
-    const upper=document.querySelector('.bough-top'),lower=document.querySelector('.bough-bottom');
+  // Generate the ornaments once. The browser runs each motion independently
+  // from story scroll updates, resizes and visibility changes.
+  function startBreeze(){
     const rng=seed(1223);
-    const petals=Array.from({length:25},(_,i)=>{
-      const node=document.createElement('div');
-      const size=14+rng()*17;
-      node.style.width=size+'px';
-      if(i%6===4)node.className='soft';
-      node.innerHTML=svg('-34 -63 68 70',use('singlePetal',0,-3,1,0));
-      layer.append(node);
-      // Keep most of the petals at the margins, clear of the text.
-      const x=i%5===4?.24+rng()*.52:i%2===0?.018+rng()*.19:.79+rng()*.192;
-      return {node,size,x,y:(i*.61803+.13)%1,phase:rng()*6.28,speed:9.5+rng()*8.5,
-              arc:12+rng()*31,depth:.5+rng()*.4,spin:(i%2?-1:1)*(.35+rng()*.82)};
-    });
-    let w=0,h=0,active=0,last=0,time=0,frame=0;
-    function fit(){
-      w=layer.clientWidth||innerWidth;h=layer.clientHeight||innerHeight;
-      active=w<620?17:25;
-      petals.forEach(({node},i)=>{node.hidden=i>=active});
-    }
-    function drift(now){
-      frame=0;
-      if(document.hidden)return;
-      const quiet=preference.matches;
-      const elapsed=now-last;
-      if(elapsed>=(quiet?85:22)||!last){
-        time+=Math.min(250,Math.max(0,elapsed))*.001;
-        last=now;
-        const page=Math.max(0,window.scrollY||0)/Math.max(h,1);
-        const wind=quiet?0:time;
-        const swing=quiet?0:Math.sin(time*.72)*1.65;
-        upper.style.transform='translate3d(0,'+(-Math.min(1,page)*13)+'px,0) rotate('+(-6+swing)+'deg)';
-        lower.style.transform='translate3d(0,'+(Math.min(1,page)*9)+'px,0) rotate('+(173-swing)+'deg) scale(.95)';
-        light.style.opacity=(.38+.22*Math.sin(time*.66)+.23*Math.sin(page*3.6)).toFixed(3);
-        for(let i=0;i<active;i++){
-          const p=petals[i],a=wind*.78+p.phase;
-          const u=(p.y+wind/p.speed+page*(quiet?0:.065))%1;
-          const y=u*(h+90)-45;
-          const x=p.x*w+Math.sin(a)*p.arc+Math.cos(a*.45)*11-p.size/2;
-          const side=Math.min(x+p.size/2,w-x-p.size/2);
-          const edge=Math.min(1,Math.max(0,1-side/Math.min(160,w*.25)));
-          const soft=quiet ? .55+.22*Math.sin(time*.8+p.phase):1;
-          const fade=(.14+.85*edge)*p.depth*soft;
-          p.node.style.opacity=fade.toFixed(2);
-          p.node.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0) rotate('+
-            (p.phase+wind*p.spin+Math.sin(a)*.54).toFixed(3)+'rad) scaleX('+(.68+Math.sin(a*1.95)*.31).toFixed(2)+')';
-        }
-      }
-      frame=requestAnimationFrame(drift);
-    }
-    function resume(){
-      if(frame)cancelAnimationFrame(frame);
-      last=0;fit();drift(performance.now());
-    }
-    addEventListener('resize',fit,{passive:true});
-    addEventListener('pageshow',resume);
-    document.addEventListener('visibilitychange',resume);
-    resume();
+    const layer=document.getElementById('drift');
+    // x as % of screen, starting phase, width, seconds to cross, blossom variant
+    const lanes=[
+      [ 5,.26,24,9.1],[89,.12,27,10.6],[14,.79,21,8.3],[94,.48,29,9.5],
+      [ 7,.58,29,14.6,0],[79,.67,19,8.1],[28,.09,17,9.8],[63,.43,18,10.4],
+      [88,.85,24,12.7,1],[18,.39,21,10.5],[49,.91,20,8.2],[32,.64,15,9.3],
+      [97,.95,19,8.6],[ 3,.03,23,9.9],[73,.27,22,9.4],[54,.18,15,11.2],
+      [ 9,.93,17,10.8],[94,.31,22,13.2,2],[ 5,.44,16,7.6],[84,.54,21,9.8],
+      [23,.13,29,13.4,1],[68,.74,30,15.6,0],[16,.59,25,10.5],[76,.04,24,8.6],
+      [ 2,.71,22,13.7,2],[59,.63,20,12.8],[39,.36,22,9.8],[98,.74,22,9.1]
+    ];
+    layer.innerHTML=lanes.map(([x,phase,size,seconds,kind],i)=>{
+      const bloom=kind!==undefined;
+      const edge=Math.abs(x-50);
+      const opacity=edge>39 ? .82 : edge>29 ? .52 : .23;
+      const art=bloom ? svg('-65 -65 130 130',use('flower'+kind))
+                      : svg('-34 -63 68 70',use('singlePetal',0,-3,1,0));
+      const vars=[
+        'left:'+x+'%', 'width:'+size+'px','margin-left:'+(-size/2)+'px',
+        '--travel:'+seconds+'s','--lead:'+(-seconds*phase).toFixed(3)+'s',
+        '--reach:'+(12+19*rng()).toFixed(1)+'px','--rest:'+Math.round(phase*100)+'%',
+        '--arc:'+(3.3+2.3*rng()).toFixed(2)+'s','--alpha:'+opacity,
+        '--spin:'+(bloom?12:4+3*rng()).toFixed(2)+'s'
+      ].join(';');
+      return '<div class="'+(bloom?'floating-flower':'floating-petal')+'" style="'+vars+'"><i>'+art+'</i></div>';
+    }).join('');
   }
   return {svg,use,repeat,crest,decorate,bloom,seed,startBreeze};
 })();

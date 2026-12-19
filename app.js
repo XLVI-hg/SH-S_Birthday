@@ -10,9 +10,17 @@ function applyPreference(limited){
   document.documentElement.classList.toggle('soft-motion',limited);
   motionChoice.hidden=!limited;
 }
-applyPreference(reduced.matches);
-motionChoice.onclick=()=>applyPreference(false);
-systemMotion.addEventListener?.('change',e=>applyPreference(e.matches));
+let fullBreeze=false;
+try{fullBreeze=sessionStorage.getItem('december-full-motion')==='on'}catch{}
+applyPreference(reduced.matches&&!fullBreeze);
+motionChoice.onclick=()=>{
+  applyPreference(false);
+  try{sessionStorage.setItem('december-full-motion','on')}catch{}
+};
+systemMotion.addEventListener?.('change',e=>{
+  try{sessionStorage.removeItem('december-full-motion')}catch{}
+  applyPreference(e.matches);
+});
 const icon=(name)=>Garden.svg('0 0 24 24',`<g fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">${({
   heart:'<path fill="currentColor" stroke="none" d="M12 21.4C9 19 1.3 14.2 1.3 8.4C1.3 2.2 8.7.8 12 6C15.3.8 22.7 2.2 22.7 8.4C22.7 14.2 15 19 12 21.4Z"/>',
   erase:'<path d="M9 4.5H20A2 2 0 0 1 22 6.5V17.5A2 2 0 0 1 20 19.5H9Q8 19.5 7 18.5L1.5 12L7 5.5Q8 4.5 9 4.5Z"/><path d="M11 9L17 15M17 9L11 15"/>',
@@ -23,7 +31,7 @@ const icon=(name)=>Garden.svg('0 0 24 24',`<g fill="none" stroke="currentColor" 
   add:'<path d="M5 12H19M12 5V19"/>'
 })[name]}</g>`);
 Garden.decorate();
-Garden.startBreeze(reduced);
+Garden.startBreeze();
 $('#sound').innerHTML=icon('note');
 $('#dismiss').innerHTML=icon('cross');
 $('#erase').innerHTML=icon('erase');
