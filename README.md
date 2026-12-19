@@ -12,6 +12,8 @@ Hadiah ulang tahun untuk 23 Desember. Situs statis berorientasi potret, bisa dij
 
 Bila ingin pratinjau lokal dengan server, buka terminal di folder ini lalu jalankan `python -m http.server 8000`. Kunjungi [localhost](http://localhost:8000) di komputer yang sama. Bisa juga lewat Live Server di VS Code.
 
+**Animasi.** Saat kamu menggulir, tiap bagian memudar masuk secara bertahap. Jika HP mengaktifkan pengurangan gerakan, efek tetap ada dengan gerakan lebih sedikit. Ketuk **Aktifkan animasi** di sebelah tombol nada untuk mengembalikan gerakan penuh.
+
 ## Mengganti isi
 
 Semua teks khusus ada di `personal.js`. Simpan sebagai UTF-8 dan perhatikan tanda petik serta koma. Untuk menggunakan tanda kutip di dalam teks, gunakan tanda kutip melengkung “seperti ini”.

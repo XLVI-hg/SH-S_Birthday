@@ -94,10 +94,6 @@ const Garden = (() => {
       return `<i class="${big?'sparkle':'speck'}" style="left:${rand()*100}%;top:${rand()*100}%;width:${diam}px;--t:${2+rand()*5}s;animation-delay:-${rand()*6}s"></i>`;
     });
     document.querySelector('#dust').innerHTML=stars+repeat(28,()=>`<b style="left:${rand()*100}%;top:${rand()*100}%;width:${rand()*14+4}px;opacity:${.07+rand()*.3}"></b>`);
-    document.querySelector('#drift').innerHTML=repeat(20,i=>{
-      const size=8+rand()*22,duration=20+rand()*22;
-      return `<div style="left:${rand()*108-4}%;width:${size}px;--dur:${duration}s;animation-delay:-${rand()*duration}s;opacity:${.37+rand()*.51};filter:blur(${i%5===0?2.2:0}px)">${svg('-34 -63 68 70',use('singlePetal',0,-3,1,0))}</div>`;
-    });
   }
   // Each flower unfolds from the center, one curved petal at a time.
   function bloom(){
@@ -115,5 +111,69 @@ const Garden = (() => {
       return `<div style="left:${x*100}%;top:${y*100}%;--d:${t}s;transform:translate(-50%,-50%) rotate(${i*47}deg)">${svg('-64 -64 128 128',repeat(5,n=>`<g transform="rotate(${n*72})"><g class="unfold" style="--p:${.048*n}s">${use('petal'+kind)}</g></g>`)+`<g class="unfold" style="--p:.24s">${use('pollen')}</g>`)}</div>`
     });
   }
-  return {svg,use,repeat,crest,decorate,bloom,seed};
+
+  // A single clock drives the drifting petals. Their layer sits outside the fixed
+  // background so it stays visible over the envelope and around the reading area.
+  function startBreeze(preference){
+    const layer=document.getElementById('drift'),light=document.getElementById('aura');
+    const upper=document.querySelector('.bough-top'),lower=document.querySelector('.bough-bottom');
+    const rng=seed(1223);
+    const petals=Array.from({length:25},(_,i)=>{
+      const node=document.createElement('div');
+      const size=14+rng()*17;
+      node.style.width=size+'px';
+      if(i%6===4)node.className='soft';
+      node.innerHTML=svg('-34 -63 68 70',use('singlePetal',0,-3,1,0));
+      layer.append(node);
+      // Keep most of the petals at the margins, clear of the text.
+      const x=i%5===4?.24+rng()*.52:i%2===0?.018+rng()*.19:.79+rng()*.192;
+      return {node,size,x,y:(i*.61803+.13)%1,phase:rng()*6.28,speed:9.5+rng()*8.5,
+              arc:12+rng()*31,depth:.5+rng()*.4,spin:(i%2?-1:1)*(.35+rng()*.82)};
+    });
+    let w=0,h=0,active=0,last=0,time=0,frame=0;
+    function fit(){
+      w=layer.clientWidth||innerWidth;h=layer.clientHeight||innerHeight;
+      active=w<620?17:25;
+      petals.forEach(({node},i)=>{node.hidden=i>=active});
+    }
+    function drift(now){
+      frame=0;
+      if(document.hidden)return;
+      const quiet=preference.matches;
+      const elapsed=now-last;
+      if(elapsed>=(quiet?85:22)||!last){
+        time+=Math.min(250,Math.max(0,elapsed))*.001;
+        last=now;
+        const page=Math.max(0,window.scrollY||0)/Math.max(h,1);
+        const wind=quiet?0:time;
+        const swing=quiet?0:Math.sin(time*.72)*1.65;
+        upper.style.transform='translate3d(0,'+(-Math.min(1,page)*13)+'px,0) rotate('+(-6+swing)+'deg)';
+        lower.style.transform='translate3d(0,'+(Math.min(1,page)*9)+'px,0) rotate('+(173-swing)+'deg) scale(.95)';
+        light.style.opacity=(.38+.22*Math.sin(time*.66)+.23*Math.sin(page*3.6)).toFixed(3);
+        for(let i=0;i<active;i++){
+          const p=petals[i],a=wind*.78+p.phase;
+          const u=(p.y+wind/p.speed+page*(quiet?0:.065))%1;
+          const y=u*(h+90)-45;
+          const x=p.x*w+Math.sin(a)*p.arc+Math.cos(a*.45)*11-p.size/2;
+          const side=Math.min(x+p.size/2,w-x-p.size/2);
+          const edge=Math.min(1,Math.max(0,1-side/Math.min(160,w*.25)));
+          const soft=quiet ? .55+.22*Math.sin(time*.8+p.phase):1;
+          const fade=(.14+.85*edge)*p.depth*soft;
+          p.node.style.opacity=fade.toFixed(2);
+          p.node.style.transform='translate3d('+x.toFixed(1)+'px,'+y.toFixed(1)+'px,0) rotate('+
+            (p.phase+wind*p.spin+Math.sin(a)*.54).toFixed(3)+'rad) scaleX('+(.68+Math.sin(a*1.95)*.31).toFixed(2)+')';
+        }
+      }
+      frame=requestAnimationFrame(drift);
+    }
+    function resume(){
+      if(frame)cancelAnimationFrame(frame);
+      last=0;fit();drift(performance.now());
+    }
+    addEventListener('resize',fit,{passive:true});
+    addEventListener('pageshow',resume);
+    document.addEventListener('visibilitychange',resume);
+    resume();
+  }
+  return {svg,use,repeat,crest,decorate,bloom,seed,startBreeze};
 })();

@@ -9,18 +9,20 @@
   <meta name="robots" content="noindex,nofollow">
   <link rel="icon" href="assets/heart.svg">
   <link rel="preload" href="fonts/CormorantGaramond_400Regular.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="style.css">
-  <script defer src="personal.js"></script>
-  <script defer src="garden.js"></script>
-  <script defer src="art.js"></script>
-  <script defer src="app.js"></script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script defer src="personal.js?v=3"></script>
+  <script defer src="garden.js?v=3"></script>
+  <script defer src="art.js?v=3"></script>
+  <script defer src="app.js?v=3"></script>
 </head>
 <body>
   <div id="sky" aria-hidden="true">
+    <div id="aura"></div>
     <div id="dust"></div>
     <div class="bough bough-top"></div><div class="bough bough-bottom"></div>
-    <div id="drift"></div>
   </div>
+  <div id="drift" aria-hidden="true"></div>
+  <button type="button" id="motionChoice" hidden>Aktifkan animasi</button>
   <button type="button" class="round" id="sound" aria-label="Pilih musik latar" title="Pilih musik latar"></button>
   <input id="pickSong" type="file" accept="audio/*" hidden>
   <audio id="audio" preload="none"></audio>

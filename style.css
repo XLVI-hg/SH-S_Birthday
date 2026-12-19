@@ -14,23 +14,29 @@ button:focus-visible,input:focus-visible{outline:2px solid #ffe3bc;outline-offse
 button:disabled{cursor:default}
 svg{display:block;width:100%;height:auto;overflow:visible;pointer-events:none}
 em{color:var(--rose)}
-#sky,#drift,#dust{position:fixed;inset:0;pointer-events:none;overflow:hidden}
-#sky{z-index:-1;background:radial-gradient(ellipse at 49% 43%,#74344d 0%,#531e36 36%,transparent 74%),radial-gradient(ellipse at 100% 85%,#62233f 0%,transparent 43%),linear-gradient(133deg,#52162e,#330e21 40%,#2b0a1b 65%,#461329)}
-#sky:after,.paper:after,.envelope:after{content:"";position:absolute;inset:0;background-image:url(assets/grain.svg);opacity:.13;mix-blend-mode:soft-light;pointer-events:none;border-radius:inherit}
+#sky,#drift{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+main{position:relative;z-index:1}
+#sky{z-index:0;background:radial-gradient(ellipse at 49% 43%,#74344d 0%,#531e36 36%,transparent 74%),radial-gradient(ellipse at 100% 85%,#62233f 0%,transparent 43%),linear-gradient(133deg,#52162e,#330e21 40%,#2b0a1b 65%,#461329)}
+.paper:after,.envelope:after{content:"";position:absolute;inset:0;background-image:url(assets/grain.svg);opacity:.13;mix-blend-mode:soft-light;pointer-events:none;border-radius:inherit}
 .bough{width:clamp(300px,min(39vw,62vh),730px);position:absolute;pointer-events:none;filter:drop-shadow(0 6px 10px #1b041f47);transition:opacity .75s}
 .bough-top{top:-4%;left:-4%;transform:rotate(-6deg)}
 .bough-bottom{bottom:-5%;right:-3.6%;transform:rotate(173deg) scale(.95)}
 #dust b,#dust i{position:absolute;display:block;aspect-ratio:1}
 #dust b{border-radius:50%;background:#ffa69d;filter:blur(5px);box-shadow:0 0 20px 5px #f4a298}
-#dust i{background:#ffdcac;animation:twinkle var(--t) ease-in-out infinite alternate}
+#dust i{background:#ffdcac}
+#dust .sparkle{animation:twinkle var(--t) ease-in-out infinite alternate}
 .speck{border-radius:100%;box-shadow:0 0 6px 1px #ffc88d6b}
 .sparkle{clip-path:polygon(50% 0,59% 36%,72% 46%,100% 50%,68% 57%,58% 68%,50% 100%,43% 67%,32% 56%,0 50%,36% 44%,43% 35%)}
 @keyframes twinkle{from{opacity:.24;transform:scale(.75)}to{opacity:.96;transform:scale(1.08)}}
-#drift>div{position:absolute;top:-9%;animation:float var(--dur) infinite linear}
-#drift svg{animation:tumble 6s ease-in-out infinite alternate}
-#drift>div:nth-child(odd) svg{animation-delay:-4s;animation-duration:4.7s}
-@keyframes float{0%{transform:translate(0,-4vh) rotate(23deg)}30%{transform:translate(4vw,38vh) rotate(104deg)}68%{transform:translate(-5vw,83vh) rotate(246deg)}100%{transform:translate(5vw,122vh) rotate(430deg)}}
-@keyframes tumble{0%{transform:rotateY(35deg) rotate(-30deg)}100%{transform:rotateY(59deg) rotate(40deg)}}
+#dust,#aura{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#aura{background:radial-gradient(ellipse at 33% 30%,#e868942e,transparent 57%),radial-gradient(ellipse at 80% 75%,#ef9b7333,transparent 55%);opacity:.25;will-change:opacity}
+#drift{z-index:3;contain:strict;transition:opacity .7s}
+#drift>div{position:absolute;top:0;left:0;will-change:transform;transform:translateY(-100px)}
+#drift svg{overflow:hidden}
+#drift .soft{filter:blur(1px)}
+.mailing #drift{opacity:.65}
+#motionChoice{position:fixed;right:calc(max(env(safe-area-inset-right),clamp(16px,2.6vw,40px)) + 54px);top:calc(env(safe-area-inset-top) + clamp(16px,3.7vh,36px));z-index:6;min-height:43px;padding:0 15px;color:#fff0e5;border-radius:24px;border:1px solid #ffdfdc58;background:#57233ede;font-size:.88rem}
+@media(max-width:700px){#motionChoice{right:68px;top:calc(env(safe-area-inset-top) + 16px);min-height:42px}}
 .round{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:1px solid #ffdfdc4d;background:#713b5094;backdrop-filter:blur(12px);box-shadow:0 5px 20px #20071429;transition:background .3s,transform .3s}
 .round svg{width:21px}
 #sound{position:fixed;right:max(env(safe-area-inset-right),clamp(16px,2.6vw,40px));top:calc(env(safe-area-inset-top) + clamp(16px,3.7vh,36px));z-index:6}
@@ -130,7 +136,7 @@ em{color:var(--rose)}
 /* Birthday and letter */
 .reading .bough{opacity:.58}
 .reading.down .bough{opacity:.18}
-.reading #drift{opacity:.56}
+.reading #drift{opacity:.88}
 .progress{position:fixed;z-index:5;top:0;left:0;height:3px;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#ffa9c8,#ffd7b2)}
 .page{width:min(100%,550px);margin:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;min-height:100svh;padding:90px 24px 74px}
 #birthday{padding-top:88px;padding-bottom:120px}
@@ -221,7 +227,7 @@ dialog.photo{border-radius:3px;width:min(90vw,540px)}
 .photo #modalTitle{font-size:1.6rem}
 #content .salutation{font:1.8rem Hand,cursive;color:#923552}
 @media(max-width:700px){.reading .bough{opacity:.62}.reading.down .bough{opacity:.15}}
-@media(prefers-reduced-motion:reduce){*,*::after,*::before{animation:none!important;transition:none!important;scroll-behavior:auto!important}#drift{display:none}.bar i{transform:none}}
+
 /* Keep the date clear of the corner spray on compact screens. */
 @media(max-height:730px){
   #birthday{padding:68px 16px 88px}
@@ -238,7 +244,7 @@ dialog.photo{border-radius:3px;width:min(90vw,540px)}
   #letter{padding-inline:12px}
   .glass h1{font-size:1.95rem}
 }
-@media(prefers-reduced-motion:no-preference){
+@media all{
   #open{animation:envelopeEntrance 1.03s .26s cubic-bezier(.21,.75,.24,1) backwards}
   .tap{animation:arrive .67s .88s backwards}
   @keyframes envelopeEntrance{
@@ -250,24 +256,6 @@ dialog.photo{border-radius:3px;width:min(90vw,540px)}
   #bloom>div:first-child{z-index:1}
   #loading>.crest{animation:arrive .65s .25s backwards}
   #loading>em{animation:arrive .72s .38s backwards}
-  /* Keep each element's transform free for the photo tilt, record and jar. */
-  .reveal{--rise:19px;--fade:.88s;--travel:1.02s}
-  :is(#bouquet,.paper,.print,#cakeArt,#jar,#record).reveal{
-    --rise:32px;--fade:1s;--travel:1.16s
-  }
-  :is(#paragraphs p,.track,.hint,#closing,#sign).reveal{--rise:13px}
-  .reveal:not(.in-view){
-    opacity:0;translate:0 calc(var(--direction,1) * var(--rise));pointer-events:none
-  }
-  .reveal.in-view{
-    opacity:1;translate:none;
-    transition:opacity var(--fade) cubic-bezier(.23,.51,.28,1) var(--lag,0ms),
-               translate var(--travel) cubic-bezier(.2,.7,.25,1) var(--lag,0ms),
-               transform .32s ease;
-  }
-  button.reveal:focus-visible,.reveal:has(button:focus-visible){
-    transition:none;opacity:1;translate:none;pointer-events:auto
-  }
   dialog[open]{animation:pop .48s cubic-bezier(.16,.78,.23,1)}
   dialog.photo[open]{animation:arrive .46s ease both}
   dialog.photo[open] img{animation:focusPhoto .62s cubic-bezier(.22,.65,.25,1) both}
@@ -285,3 +273,25 @@ dialog.photo{border-radius:3px;width:min(90vw,540px)}
     }
   }
 }
+
+/* Keep untransformed layout boxes stable while the reading animation is running. */
+#story .reveal{transition-property:transform}
+#story .reveal:not(.shown){opacity:0}
+#story button.reveal:focus-visible,#story .reveal:has(button:focus-visible){opacity:1!important;translate:none!important}
+#sky .bough{will-change:transform}
+#sky .bough-top{transform-origin:50% 50%}
+#sky .bough-bottom{transform-origin:50% 50%}
+.reading.down #sky .bough{opacity:.26}
+/* Soft mode keeps fades, glowing lights and visible petals without sweeping motion. */
+.soft-motion #lock.leaving,.soft-motion #open,.soft-motion #bloom,.soft-motion .envelope,
+.soft-motion .tap,.soft-motion #scroll i:before,.soft-motion #record,
+.soft-motion #jar,.soft-motion dialog img{animation:none!important;transform:none}
+.soft-motion #open{animation:arrive .6s ease both!important}
+.soft-motion .lid,.soft-motion .note{transition-duration:.28s}
+.soft-motion .unfold{animation:arrive .6s ease calc(var(--d) * .55) both;transform:none}
+.soft-motion .bar i{animation-duration:1s}
+.soft-motion #mail.fading{transition-duration:.68s}
+.soft-motion #mail.fading #loading :is(em,.bar){translate:none}
+.soft-motion dialog[open]{animation:arrive .42s ease both}
+.soft-motion #fire{animation:none}
+.soft-motion #drift{opacity:.65}

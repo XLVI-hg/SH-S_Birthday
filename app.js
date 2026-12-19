@@ -2,7 +2,17 @@
 const $=s=>document.querySelector(s);
 const $$=s=>Array.from(document.querySelectorAll(s));
 const config=window.HADIAH;
-const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+const systemMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+const reduced={matches:systemMotion.matches};
+const motionChoice=$('#motionChoice');
+function applyPreference(limited){
+  reduced.matches=limited;
+  document.documentElement.classList.toggle('soft-motion',limited);
+  motionChoice.hidden=!limited;
+}
+applyPreference(reduced.matches);
+motionChoice.onclick=()=>applyPreference(false);
+systemMotion.addEventListener?.('change',e=>applyPreference(e.matches));
 const icon=(name)=>Garden.svg('0 0 24 24',`<g fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">${({
   heart:'<path fill="currentColor" stroke="none" d="M12 21.4C9 19 1.3 14.2 1.3 8.4C1.3 2.2 8.7.8 12 6C15.3.8 22.7 2.2 22.7 8.4C22.7 14.2 15 19 12 21.4Z"/>',
   erase:'<path d="M9 4.5H20A2 2 0 0 1 22 6.5V17.5A2 2 0 0 1 20 19.5H9Q8 19.5 7 18.5L1.5 12L7 5.5Q8 4.5 9 4.5Z"/><path d="M11 9L17 15M17 9L11 15"/>',
@@ -13,6 +23,7 @@ const icon=(name)=>Garden.svg('0 0 24 24',`<g fill="none" stroke="currentColor" 
   add:'<path d="M5 12H19M12 5V19"/>'
 })[name]}</g>`);
 Garden.decorate();
+Garden.startBreeze(reduced);
 $('#sound').innerHTML=icon('note');
 $('#dismiss').innerHTML=icon('cross');
 $('#erase').innerHTML=icon('erase');
@@ -36,7 +47,7 @@ function check(){
   busy=true;
   if(pin!==config.kode){
     promptCode('Try again, one more time',true);
-    if(!reduced.matches)$('#pin').animate([0,-9,8,-5,4,0].map(v=>({transform:'translateX('+v+'px)'})),{duration:360});
+    if(!reduced.matches && $('#pin').animate)$('#pin').animate([0,-9,8,-5,4,0].map(v=>({transform:'translateX('+v+'px)'})),{duration:360});
     setTimeout(()=>{pin='';showPin();busy=false},430);return;
   }
   promptCode('Just for you ♡');
@@ -48,7 +59,7 @@ function check(){
     document.body.classList.add('mailing');
     window.scrollTo(0,0);
     $('#open').focus({preventScroll:true});
-    setTimeout(()=>{lock.hidden=true},reduced.matches?0:900);
+    setTimeout(()=>{lock.hidden=true},900);
   },reduced.matches?90:250);
 }
 function hit(btn){
@@ -69,15 +80,16 @@ document.addEventListener('keydown',e=>{
   if(btn){e.preventDefault();btn.classList.add('pressed');setTimeout(()=>btn.classList.remove('pressed'),145);hit(btn)}
 });
 async function openEnvelope(){
-  const wait=ms=>new Promise(ok=>setTimeout(ok,reduced.matches?ms*.14:ms));
+  const wait=ms=>new Promise(ok=>setTimeout(ok,reduced.matches?ms*.78:ms));
   $('#open').disabled=true;$('#open').classList.add('opening');
   await wait(1680);
-  if(!reduced.matches)Garden.bloom();
+  Garden.bloom();
   await wait(1350);
   $('#loading').hidden=false;
   await wait(1970);
   $('#story').hidden=false;document.body.className='reading';
   window.scrollTo(0,0);$('#birthday h1').focus({preventScroll:true});
+  reveals.start();
   // Carry the flower from the loading screen to the top of the greeting.
   const from=$('#loading .crest'),to=$('#birthday .crest');
   if(!reduced.matches && to.animate){
@@ -270,6 +282,7 @@ function blowOut(){
   $('#cakeArt').classList.add('out');manual.hidden=mic.hidden=true;
   micHint.textContent='Lilinnya padam. Semoga harapanmu terkabul ♡';
   $('#reasons').hidden=false;
+  reveals.refresh();
   $('#motion').hidden=typeof window.DeviceMotionEvent==='undefined';
   progress();
   setTimeout(()=>{if(near('#cake'))jump('#reasons')},2050);
@@ -379,6 +392,7 @@ function takeNote(){
     $('#reasonCount').textContent=seen+' dari '+config.alasan.length+' pesan terbaca';
     $('#jarHelp').textContent='Ambil pesan lain atau gulir ke bawah untuk penutup.';
     end.hidden=false;
+    reveals.refresh();
   },reduced.matches?50:650);
 }
 $('#jar').onclick=takeNote;
@@ -415,6 +429,7 @@ $('#again').onclick=finalWish;
 function progress(){
   if($('#story').hidden)return;
   const total=Math.max(1,document.documentElement.scrollHeight-innerHeight);
+  reveals.queue();
   document.body.classList.toggle('down',scrollY>innerHeight*.42);
   if(session&&!near('#cake')){closeMic();micHint.textContent='Mikrofon dimatikan. Ketuk untuk memulai lagi.'}
   $('.progress').style.transform='scaleX('+Math.min(1,Math.max(0,scrollY/total))+')';
@@ -424,7 +439,7 @@ function progress(){
     finalTimer=setTimeout(()=>{
       finalTimer=0;
       if(!finished&&!modal.open&&innerHeight+scrollY>=document.documentElement.scrollHeight-12)finalWish();
-    },reduced.matches?0:660);
+    },reduced.matches?450:1050);
   }
 }
 let drawing=false,finalTimer=0;
@@ -432,44 +447,121 @@ addEventListener('scroll',()=>{if(!drawing){drawing=true;requestAnimationFrame((
 addEventListener('resize',progress);
 modal.addEventListener('close',()=>{if(!shaking)requestAnimationFrame(progress)});
 
-// Reveal individual reading units, including controls unlocked later in the story.
-// A separate outer boundary prevents flicker when the browser toolbar resizes.
-function prepareReveals(){
-  if(!('IntersectionObserver' in window))return;
-  const pieces=$$(`
-    #birthday > :not(.crest), #story section > h2, #story section > .hint,
-    #bouquet, #petalCount, .paper, #letterDate, #greeting, #paragraphs p, #closing, #sign,
-    .print, #record, .track, #backToBG, #cakeArt, #mic, #manual,
-    #jar, #motion, #reasonCount, #end > *
-  `);
-  let firstGreeting=true;
-  const enter=new IntersectionObserver(entries=>{
-    const arriving=entries.filter(e=>e.isIntersecting&&!e.target.classList.contains('in-view'));
-    if(!arriving.length)return;
-    const initial=firstGreeting&&arriving.some(e=>e.target.closest('#birthday'));
-    if(initial)firstGreeting=false;
-    const backwards=!initial&&arriving[0].boundingClientRect.top<innerHeight*.25;
-    arriving.sort((a,b)=>(a.boundingClientRect.top-b.boundingClientRect.top)*(backwards?-1:1));
-    arriving.forEach(({target},index)=>{
-      const intro=initial&&target.closest('#birthday');
-      const delay=intro?500+index*118:Math.min(index,4)*85;
-      target.style.setProperty('--lag',delay+'ms');
-      target.classList.add('in-view');
-    });
-  },{rootMargin:'-8px 0px -12px 0px',threshold:0});
-  const reset=new IntersectionObserver(entries=>{
-    for(const e of entries){
-      if(!e.isIntersecting){
-        e.target.style.setProperty('--direction',e.boundingClientRect.bottom<0?'-1':'1');
-        e.target.classList.remove('in-view');
-      }
-    }
-  },{rootMargin:'55px 0px'});
-  pieces.forEach(part=>{
-    part.classList.add('reveal');
-    enter.observe(part);
-    reset.observe(part);
-  });
-}
-prepareReveals();
 
+// Scroll controls how far a reveal can advance. The clock softens quick swipes.
+// Layout offsets exclude the decorative photo tilts and the animated translation.
+function makeReveals(){
+  const story=$('#story');
+  const parts=$$(`
+    #birthday > :not(.crest),#story section > h2,#story section > .hint,
+    #bouquet,#petalCount,.paper,#letterDate,#greeting,#paragraphs p,#closing,#sign,
+    .print,#record,.track,#backToBG,#cakeArt,#mic,#manual,
+    #jar,#motion,#reasonCount,#end > *
+  `).map(node=>{
+    const art=node.matches('#bouquet,.print,#record,#cakeArt,#jar');
+    const heading=node.matches('h1,h2');
+    node.classList.add('reveal');
+    return {node,art,heading,hero:node.parentElement.id==='birthday',
+      travel:art?52:heading?38:24,duration:art?1350:heading?1230:1070,
+      start:null,top:0,height:0,amount:0,limit:1,dir:1};
+  });
+  let started=false,dirty=true,frame=0,first=true,previousY=0;
+  const clamp=n=>Math.max(0,Math.min(1,n));
+  const smooth=n=>n*n*(3-2*n);
+  function measure(){
+    for(const p of parts){
+      let y=0;
+      for(let el=p.node;el;el=el.offsetParent)y+=el.offsetTop;
+      p.top=y;p.height=p.node.offsetHeight;
+    }
+  }
+  function render(p,value){
+    const n=clamp(value);
+    if(n===p.amount)return;
+    p.amount=n;
+    const el=p.node;
+    el.classList.toggle('shown',n>0);
+    if(n===0||n===1){
+      el.style.removeProperty('opacity');
+      el.style.removeProperty('translate');
+    }else{
+      el.style.opacity=n.toFixed(3);
+      if(!reduced.matches)el.style.translate='0 '+(p.dir*p.travel*(1-n)).toFixed(2)+'px';
+    }
+  }
+  function update(now){
+    frame=0;
+    if(!started||document.hidden)return;
+    if(dirty){measure();dirty=false}
+    const y=Math.max(0,scrollY),height=innerHeight;
+    const up=y<previousY;
+    const skipped=Math.abs(y-previousY)>height*.65;
+    const entering=[];
+    previousY=y;
+    for(const p of parts){
+      const top=p.top-y,bottom=top+p.height;
+      if(!p.height||bottom<=0||top>=height){
+        if(p.start!==null){p.start=null;render(p,0)}
+        continue;
+      }
+      // The effect is still visible when the user scrolls very slowly:
+      // a sliver at the bottom doesn't use up the whole fade.
+      const enteringFromTop=up&&bottom<height*.6;
+      const distance=enteringFromTop?bottom:height-top;
+      const threshold=Math.min(height*.126,40+p.height*.24);
+      const intro=first&&p.hero;
+      if(p.start===null&&(intro||distance>=threshold||p.node.contains(document.activeElement))){
+        p.dir=enteringFromTop?-1:1;
+        entering.push(p);
+      }
+      const range=Math.min(height*.31,110+p.height*.43);
+      const exposed=p.dir>0?height-top:bottom;
+      // Once a piece is readable, keep it steady until it leaves the viewport.
+      p.limit=intro||p.amount===1?1:smooth(clamp((exposed-threshold*.65)/(range-threshold*.65)));
+    }
+    entering.sort((a,b)=>up?b.top-a.top:a.top-b.top);
+    entering.forEach((p,i)=>{
+      const intro=first&&p.hero;
+      const delay=intro?430+i*145:Math.min(i,4)*120;
+      p.start=now+(reduced.matches?delay*.58:delay)-(skipped&&!intro?180:0);
+      if(intro)p.limit=1;
+    });
+    first=false;
+    let animating=false;
+    for(const p of parts){
+      if(p.start===null||p.amount===1)continue;
+      const age=now-p.start;
+      const duration=reduced.matches?690:p.duration;
+      const clock=smooth(clamp(age/duration));
+      // Let the text finish becoming legible if the reader stops partway.
+      const settle=smooth(clamp((age-duration*.45)/(duration*.76)));
+      const opacity=Math.min(clock,p.limit+(1-p.limit)*settle);
+      render(p,Math.max(p.amount,opacity));
+      if(p.amount<1)animating=true;
+    }
+    if(animating)queue();
+  }
+  function queue(){
+    if(started&&!frame&&!document.hidden)frame=requestAnimationFrame(update);
+  }
+  function refresh(){dirty=true;queue()}
+  function start(){
+    started=true;refresh();
+    if('ResizeObserver' in window){
+      const observer=new ResizeObserver(refresh);
+      observer.observe(story);
+      story.querySelectorAll('.page,.paper,.print,#songs,#end').forEach(el=>observer.observe(el));
+    }
+    document.fonts?.ready.then(refresh);
+  }
+  story.addEventListener('focusin',queue);
+  story.addEventListener('load',refresh,true);
+  addEventListener('resize',refresh,{passive:true});
+  addEventListener('pageshow',refresh);
+  document.addEventListener('visibilitychange',refresh);
+  if('MutationObserver' in window){
+    new MutationObserver(refresh).observe(story,{attributes:true,attributeFilter:['hidden'],subtree:true,childList:true});
+  }
+  return {start,refresh,queue};
+}
+const reveals=makeReveals();
