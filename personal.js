@@ -70,9 +70,9 @@ Ivan`
     { gambar: "assets/Fav1.jpg", alt: "cutest pic", keterangan: "My favorite pic of you, Syence <3." },
   ],
   video: [
-    { file: "assets/Photobooth.mp4", keterangan: "I hope we can go take another photo together." },
-    { file: "assets/beef.mov", keterangan: "I want to take you to another dinner." },
-    { file: "assets/Unbox.mov", keterangan: "I want to buy you another Dimoo, i like it when ure happy." }
+    { file: "assets/Photobooth.mp4", poster: "assets/poster_Photobooth.jpg", keterangan: "I hope we can go take another photo together." },
+    { file: "assets/beef.mp4", poster: "assets/poster_beef.jpg", keterangan: "I want to take you to another dinner." },
+    { file: "assets/Unbox.mp4", poster: "assets/poster_Unbox.jpg", keterangan: "I want to buy you another Dimoo, i like it when ure happy." }
   ],
   // Copy your audio into media/ with these exact names, or change the paths below.
   // Audio stays in the project. Playback starts only after a tap.

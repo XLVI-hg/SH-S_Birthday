@@ -198,6 +198,7 @@ config.foto.forEach((photo,i)=>{
   const print=element('button',null,'print');
   const image=element('img');image.alt=photo.alt||photo.keterangan;
   image.onerror=()=>{image.onerror=null;image.src='assets/senja.svg'};
+  image.loading='lazy';image.decoding='async';
   image.src=photo.gambar;
   print.append(image,element('span',photo.keterangan));
   print.setAttribute('aria-label','Enlarge photo '+(i+1));
@@ -214,7 +215,8 @@ config.foto.forEach((photo,i)=>{
   video.src = vid.file || vid.video;
   video.muted = true;
   video.playsInline = true;
-  video.preload = 'metadata';
+  video.preload = 'none';
+  if (vid.poster) video.poster = vid.poster;
   print.append(video, element('span', vid.keterangan || ''));
   print.setAttribute('aria-label', 'Play video ' + (i + 1));
   print.onclick = () => {
@@ -224,6 +226,7 @@ config.foto.forEach((photo,i)=>{
     large.src = video.src;
     large.controls = true;
     large.autoplay = true;
+    if (vid.poster) large.poster = vid.poster;
     large.playsInline = true;
     content.prepend(large);
   };
@@ -604,6 +607,7 @@ function makeReveals(){
   const smooth=n=>n*n*(3-2*n);
   function measure(){
     for(const p of parts){
+      if(p.amount===1)continue; // already shown, never measured or animated again
       let y=0;
       for(let el=p.node;el;el=el.offsetParent)y+=el.offsetTop;
       p.top=y;p.height=p.node.offsetHeight;
@@ -633,9 +637,12 @@ function makeReveals(){
     const entering=[];
     previousY=y;
     for(const p of parts){
+      if(p.amount===1)continue; // stays visible once it has appeared
       const top=p.top-y,bottom=top+p.height;
       if(!p.height||bottom<=0||top>=height){
-        if(p.start!==null){p.start=null;render(p,0)}
+        // Off screen: finish a half-shown piece silently instead of hiding it again.
+        if(p.amount>0)render(p,1);
+        else p.start=null;
         continue;
       }
       // The effect is still visible when the user scrolls very slowly:

@@ -89,11 +89,11 @@ const Garden = (() => {
   function decorate(){
     document.querySelectorAll('.bough').forEach(el=>el.innerHTML=branch);
     document.querySelectorAll('.crest').forEach(el=>el.innerHTML=crest);
-    const stars=repeat(86,i=>{
+    const stars=repeat(38,i=>{
       const big=i%7===0,diam=big?6+rand()*8:1+rand()*2.4;
       return `<i class="${big?'sparkle':'speck'}" style="left:${rand()*100}%;top:${rand()*100}%;width:${diam}px;--t:${2+rand()*5}s;animation-delay:-${rand()*6}s"></i>`;
     });
-    document.querySelector('#dust').innerHTML=stars+repeat(28,()=>`<b style="left:${rand()*100}%;top:${rand()*100}%;width:${rand()*14+4}px;opacity:${.07+rand()*.3}"></b>`);
+    document.querySelector('#dust').innerHTML=stars+repeat(10,()=>`<b style="left:${rand()*100}%;top:${rand()*100}%;width:${rand()*14+4}px;opacity:${.07+rand()*.3}"></b>`);
   }
   // Each flower unfolds from the center, one curved petal at a time.
   function bloom(){
