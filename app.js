@@ -1,0 +1,412 @@
+'use strict';
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+const config=window.HADIAH;
+const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+const icon=(name)=>Garden.svg('0 0 24 24',`<g fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">${({
+  heart:'<path fill="currentColor" stroke="none" d="M12 21.4C9 19 1.3 14.2 1.3 8.4C1.3 2.2 8.7.8 12 6C15.3.8 22.7 2.2 22.7 8.4C22.7 14.2 15 19 12 21.4Z"/>',
+  erase:'<path d="M9 4.5H20A2 2 0 0 1 22 6.5V17.5A2 2 0 0 1 20 19.5H9Q8 19.5 7 18.5L1.5 12L7 5.5Q8 4.5 9 4.5Z"/><path d="M11 9L17 15M17 9L11 15"/>',
+  play:'<path fill="currentColor" d="M7 4L20 12L7 20Z"/>',
+  pause:'<path d="M8 5V19M16 5V19" stroke-width="3.5"/>',
+  note:'<path d="M9 17V5L20 2.5V15M9 8L20 5.5"/><ellipse cx="6" cy="18" rx="3.1" ry="2.5" fill="currentColor"/><ellipse cx="17" cy="15.7" rx="3.1" ry="2.5" fill="currentColor"/>',
+  cross:'<path d="M5 5L19 19M5 19L19 5"/>',
+  add:'<path d="M5 12H19M12 5V19"/>'
+})[name]}</g>`);
+Garden.decorate();
+$('#sound').innerHTML=icon('note');
+$('#dismiss').innerHTML=icon('cross');
+$('#erase').innerHTML=icon('erase');
+$('#submit').innerHTML=icon('heart');
+$$('.heart,.ornament').forEach(x=>x.innerHTML=x.classList.contains('heart')?icon('heart'):`<span class="heart">${icon('heart')}</span>`);
+const head=$('#gateHeading'), parts=config.judulKunci.split(', ');
+head.textContent=parts.shift();
+if(parts.length){head.append(', ');const em=document.createElement('em');em.textContent=parts.join(', ');head.append(em)}
+document.title=config.judulKunci+' · '+config.tanggal;
+let pin='',busy=false;
+const showPin=()=>{
+  $$('#pin i').forEach((dot,i)=>dot.classList.toggle('filled',i<pin.length));
+  $('#pin').setAttribute('aria-label',pin.length+' dari 6 digit');
+};
+function promptCode(msg,error=false){
+  $('#prompt').textContent=msg;$('#prompt').classList.toggle('error',error);
+}
+function check(){
+  if(busy)return;
+  if(pin.length<6){promptCode('Enter all six digits',true);return}
+  busy=true;
+  if(pin!==config.kode){
+    promptCode('Try again, one more time',true);
+    if(!reduced.matches)$('#pin').animate([0,-9,8,-5,4,0].map(v=>({transform:'translateX('+v+'px)'})),{duration:360});
+    setTimeout(()=>{pin='';showPin();busy=false},430);return;
+  }
+  promptCode('Just for you ♡');
+  setTimeout(()=>$('#lock').classList.add('leaving'),240);
+  setTimeout(()=>{
+    $('#lock').hidden=true;$('#mail').hidden=false;document.body.classList.add('mailing');
+    window.scrollTo(0,0);$('#open').focus({preventScroll:true});
+  },680);
+}
+function hit(btn){
+  if(busy||!btn)return;
+  if(btn.id==='submit')return check();
+  if(btn.id==='erase')pin=pin.slice(0,-1);
+  else if(pin.length<6)pin+=btn.textContent;
+  promptCode('Enter our secret code');showPin();
+  if(pin.length===6)check();
+}
+$('#keys').onclick=e=>hit(e.target.closest('button'));
+document.addEventListener('keydown',e=>{
+  if($('#lock').hidden||$('#modal').open||e.metaKey||e.ctrlKey||e.altKey||e.repeat)return;
+  let btn;
+  if(/^\d$/.test(e.key))btn=$$('#keys button').find(b=>b.textContent===e.key);
+  if(e.key==='Backspace'||e.key==='Delete')btn=$('#erase');
+  if(e.key==='Enter'&&!e.target.closest('button'))btn=$('#submit');
+  if(btn){e.preventDefault();btn.classList.add('pressed');setTimeout(()=>btn.classList.remove('pressed'),145);hit(btn)}
+});
+async function openEnvelope(){
+  const wait=ms=>new Promise(ok=>setTimeout(ok,reduced.matches?ms*.22:ms));
+  $('#open').disabled=true;$('#open').classList.add('opening');
+  await wait(1550);
+  if(!reduced.matches)Garden.bloom();
+  await wait(1160);
+  $('#loading').hidden=false;
+  await wait(1800);
+  $('#story').hidden=false;document.body.className='reading';
+  $('#mail').classList.add('fading');
+  window.scrollTo(0,0);$('#birthday h1').focus({preventScroll:true});
+  await wait(720);
+  $('#mail').hidden=true;$('#bloom').replaceChildren();
+  progress();
+}
+$('#open').onclick=openEnvelope;
+
+
+// Keep custom text separate from markup.
+function element(tag,text,cls){
+  const node=document.createElement(tag);
+  if(text!=null)node.textContent=text;
+  if(cls)node.className=cls;
+  return node;
+}
+function jump(id){
+  $(id).scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'start'});
+}
+const modal=$('#modal'), content=$('#content');
+function popup(kind,title,body,stamp=Garden.crest){
+  content.replaceChildren();modal.className=kind;
+  if(stamp){
+    const top=element('div',null,'stamp');top.innerHTML=stamp;content.append(top);
+  }
+  const heading=element('h3',title);heading.id='modalTitle';content.append(heading);
+  if(body)content.append(element('p',body));
+  if(!modal.open)modal.showModal();
+  $('#dismiss').focus({preventScroll:true});
+}
+function modalButton(caption,action){
+  const b=element('button',caption,'pill');b.onclick=action;content.append(b);
+}
+$('#dismiss').onclick=()=>modal.close();
+modal.onclick=e=>{
+  if(e.target!==modal)return;
+  const r=modal.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close();
+};
+$('#recipient').textContent=config.nama==='You'?'to You':config.nama;
+if(config.nama.length>=8)$('#recipient').style.fontSize='min(14vw, 4.8rem)';
+$('#date').textContent=$('#letterDate').textContent=config.tanggal;
+$('#scroll').onclick=()=>jump('#flowers');
+$('.flap').innerHTML=Garden.crest;
+const opened=new Set();
+const garden=$('#bouquet');
+garden.innerHTML=Art.bouquet();
+const updatePetals=()=>$('#petalCount').textContent=opened.size===5?'Semua bunga sudah kamu buka ♡':opened.size+' dari 5 bunga dibuka';
+updatePetals();
+Art.blooms.forEach(([x,y,w,type,rot],i)=>{
+  const flower=element('button',null,'flower');
+  const note=config.buket[i];
+  if(!note)return;
+  const stamp=Garden.svg('-64 -64 128 128',Garden.use(type));
+  flower.innerHTML=stamp;
+  flower.style.cssText=`left:${x/390*100}%;top:${y/468*100}%;width:${w/390*100}%;--r:${rot}deg`;
+  flower.setAttribute('aria-label','Bunga '+(i+1)+', '+note.judul);
+  flower.onclick=()=>{
+    opened.add(i);flower.classList.add('seen');updatePetals();
+    popup('wish',note.judul,note.pesan,stamp);
+  };
+  garden.append(flower);
+});
+const letter=config.surat;
+$('#greeting').textContent=letter.salam;
+letter.paragraf.forEach(p=>$('#paragraphs').append(element('p',p)));
+$('#closing').textContent=letter.penutup;
+$('#sign').textContent=letter.tandaTangan;
+$('#sign').append(element('span',config.pengirim));
+config.foto.forEach((photo,i)=>{
+  const print=element('button',null,'print');
+  const image=element('img');image.alt=photo.alt||photo.keterangan;
+  image.onerror=()=>{image.onerror=null;image.src='assets/senja.svg'};
+  image.src=photo.gambar;
+  print.append(image,element('span',photo.keterangan));
+  print.setAttribute('aria-label','Perbesar foto '+(i+1));
+  print.onclick=()=>{
+    popup('photo',photo.keterangan,null,null);
+    const large=element('img');large.src=image.src;large.alt=image.alt;
+    content.prepend(large);
+  };
+  $('#prints').append(print);
+});
+$('#cakeArt').innerHTML=Art.cake();
+$('#jar').innerHTML=Art.jar();
+$('#record div').innerHTML=Garden.crest;
+
+// Use one audio element so the background and playlist never overlap.
+const audio=$('#audio'),sound=$('#sound'),filePick=$('#pickSong'),songs=config.playlist.map(s=>({...s}));
+const bg={judul:'Musik latar',file:config.musikLatar};
+let current=null,localTarget=null;
+function pickFor(track){
+  localTarget=track;filePick.value='';filePick.click();
+}
+function updatePlayer(){
+  const playing=!audio.paused;
+  $('#backToBG').hidden=!bg.file||current===bg;
+  const label=playing?'Jeda musik':current||bg.file||songs.some(s=>s.file)?'Putar musik':'Pilih musik latar';
+  sound.classList.toggle('on',playing);
+  sound.innerHTML=icon(playing?'pause':'note');
+  sound.title=label;sound.setAttribute('aria-label',label);
+  $('#record').classList.toggle('playing',playing);
+  for(const song of songs){
+    const active=playing&&song===current;
+    song.row.classList.toggle('active',active);
+    song.row.querySelector('.round').innerHTML=icon(!song.file?'add':active?'pause':'play');
+    song.row.querySelector('small').textContent=song.file?song.artis||'Siap diputar':'Pilih audio dari perangkat';
+  }
+  $('#musicStatus').textContent=current?(playing?'Sedang diputar · ':'Dijeda · ')+current.judul:
+    songs.some(s=>s.file)?'Ketuk lagu yang ingin kamu dengar.':'Pilih lagu untuk menemani momen ini. Audio tetap di perangkatmu.';
+}
+function playSong(song){
+  if(session){session.resume=null;closeMic();micHint.textContent='Mikrofon dimatikan saat membuka musik.'}
+  if(!song.file){pickFor(song);return}
+  if(current===song&&!audio.paused){audio.pause();return}
+  if(current!==song||audio.error){
+    current=song;
+    audio.src=song.file;audio.loop=song===bg;
+  }
+  audio.play().catch(error=>{
+    if(error.name==='AbortError')return;
+    updatePlayer();
+    popup('musicError','Musik belum bisa diputar','Coba pilih file audio lain dari perangkatmu.');
+    modalButton('Pilih audio',()=>{modal.close();pickFor(song)});
+  });
+}
+filePick.onchange=()=>{
+  const f=filePick.files[0];if(!f||!localTarget)return;
+  if(localTarget.file.startsWith('blob:'))URL.revokeObjectURL(localTarget.file);
+  localTarget.file=URL.createObjectURL(f);localTarget.judul=f.name.replace(/\.[^.]+$/,'');
+  localTarget.artis='Dari perangkat ini';
+  if(localTarget.row)localTarget.row.querySelector('.name').textContent=localTarget.judul;
+  if(current===localTarget){audio.pause();current=null}
+  playSong(localTarget);updatePlayer();
+};
+for(const song of songs){
+  const row=element('button',null,'track');
+  const copy=element('span');
+  copy.append(element('span',song.judul,'name'),element('small'));
+  row.append(copy,element('span',null,'round'));
+  song.row=row;
+  row.onclick=()=>playSong(song);$('#songs').append(row);
+}
+$('#backToBG').onclick=()=>playSong(bg);
+sound.onclick=()=>{
+  if(session){session.resume=null;closeMic();micHint.textContent='Mikrofon dimatikan saat membuka musik.'}
+  if(current||bg.file||songs.some(s=>s.file))playSong(current||(bg.file?bg:songs.find(s=>s.file)));
+  else{
+    popup('choose','Musik latar','Pilih lagu dari perangkatmu untuk menemani hadiah ini. Lagu hanya diputar selama halaman ini terbuka.');
+    modalButton('Pilih lagu',()=>{modal.close();pickFor(bg)});
+  }
+};
+audio.onplaying=audio.onpause=updatePlayer;
+audio.onended=()=>{
+  const ready=songs.filter(s=>s.file);
+  if(ready.includes(current))playSong(ready[(ready.indexOf(current)+1)%ready.length]);
+};
+updatePlayer();
+
+// Candle. Estimate sustained broadband breath locally. No MediaRecorder or network requests.
+const mic=$('#mic'),micHint=$('#micStatus'),manual=$('#manual');
+let candleOut=false,session=null;
+function closeMic(){
+  const s=session;session=null;
+  if(s){
+    clearTimeout(s.expiry);cancelAnimationFrame(s.frame);
+    s.stream?.getTracks().forEach(t=>t.stop());
+    if(s.ctx&&s.ctx.state!=='closed')s.ctx.close().catch(()=>{});
+    if(s.resume&&current===s.resume)audio.play().catch(()=>{});
+  }
+  $('#meter').hidden=true;
+  mic.disabled=false;mic.textContent='Nyalakan mikrofon';
+}
+function micFallback(msg){
+  if(candleOut)return;
+  closeMic();micHint.textContent=msg;manual.hidden=false;
+}
+function blowOut(){
+  if(candleOut)return;
+  candleOut=true;closeMic();
+  $('#cakeArt').classList.add('out');manual.hidden=mic.hidden=true;
+  micHint.textContent='Lilinnya padam. Semoga harapanmu terkabul ♡';
+  $('#reasons').hidden=false;
+  $('#motion').hidden=typeof window.DeviceMotionEvent==='undefined';
+  progress();
+  setTimeout(()=>{if(near('#cake'))jump('#reasons')},2050);
+}
+function near(selector){
+  const rect=$(selector).getBoundingClientRect();
+  return rect.top<innerHeight*.75&&rect.bottom>innerHeight*.25;
+}
+function listen(s){
+  const ctx=s.ctx;
+  const analyser=ctx.createAnalyser();
+  analyser.fftSize=2048;analyser.smoothingTimeConstant=.2;
+  s.source=ctx.createMediaStreamSource(s.stream);s.source.connect(analyser);
+  const waveform=new Float32Array(analyser.fftSize);
+  const spectrum=new Uint8Array(analyser.frequencyBinCount);
+  let start=performance.now(),last=start,hold=0,base=.004,frames=0;
+  mic.disabled=false;mic.textContent='Matikan mikrofon';
+  $('#meter').hidden=false;micHint.textContent='Tunggu sebentar, sedang menyesuaikan suara sekitar…';
+  function measure(now){
+    if(session!==s||candleOut)return;
+    if(!near('#cake')||document.hidden){closeMic();micHint.textContent='Mikrofon dimatikan. Ketuk untuk memulai lagi.';return}
+    const dt=Math.min(80,now-last);last=now;
+    analyser.getFloatTimeDomainData(waveform);
+    let sum=0;for(const v of waveform)sum+=v*v;
+    const rms=Math.sqrt(sum/waveform.length);
+    if(now-start<950){
+      base+=(Math.min(rms,.04)-base)/++frames;
+    }else{
+      if(!s.ready){micHint.textContent='Sekarang tiup perlahan ke mikrofon selama satu detik.';s.ready=true}
+      analyser.getByteFrequencyData(spectrum);
+      let bass=0,air=0;
+      const bin=ctx.sampleRate/analyser.fftSize;
+      for(let i=1;i<Math.min(spectrum.length,6000/bin);i++){
+        if(i*bin<350)bass+=spectrum[i];
+        else if(i*bin>1400)air+=spectrum[i];
+      }
+      const threshold=Math.max(.015,Math.min(.09,base*2.7));
+      const breath=rms>threshold&&(bass*bin/350>94||air*bin/4600>40);
+      hold=breath?hold+dt:Math.max(0,hold-dt*1.65);
+      $('#meter i').style.transform='scaleX('+Math.min(1,Math.max(.03,rms/threshold*.48,hold/480))+')';
+      if(hold>=480)return blowOut();
+      if(now-start>14500)manual.hidden=false;
+    }
+    s.frame=requestAnimationFrame(measure);
+  }
+  s.frame=requestAnimationFrame(measure);
+  s.expiry=setTimeout(()=>{if(session===s)micFallback('Mikrofon sudah dimatikan. Coba lagi atau sentuh tombol di bawah.')},30000);
+}
+mic.onclick=async()=>{
+  if(session){
+    closeMic();micHint.textContent='Mikrofon dimatikan. Ketuk untuk memulai lagi.';return;
+  }
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!isSecureContext||!navigator.mediaDevices?.getUserMedia||!AC){
+    micFallback('Mikrofon tidak tersedia. Buka lewat HTTPS atau gunakan sentuhan.');return;
+  }
+  const s=session={resume:audio.paused?null:current};
+  if(s.resume)audio.pause();
+  mic.textContent='Batalkan';manual.hidden=true;
+  micHint.textContent='Izinkan mikrofon agar lilin bisa ditiup.';
+  try {
+    s.ctx=new AC();
+    const ready=s.ctx.resume();
+    ready.catch(()=>{});
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});
+    if(session!==s){stream.getTracks().forEach(t=>t.stop());return}
+    s.stream=stream;
+    s.expiry=setTimeout(()=>{if(session===s)micFallback('Sensor suara belum siap. Coba lagi atau gunakan sentuhan.')},5000);
+    await ready;clearTimeout(s.expiry);
+    if(session!==s)return;
+    stream.getAudioTracks()[0].onended=()=>{if(session===s)micFallback('Mikrofon terputus. Coba lagi atau gunakan sentuhan.')};
+    listen(s);
+  }catch(error){
+    if(session===s)micFallback(error.name==='NotAllowedError'?'Izin mikrofon belum diberikan. Coba izinkan di browser atau gunakan sentuhan.':'Mikrofon tidak tersedia. Coba lagi atau gunakan sentuhan.');
+  }
+};
+manual.onclick=blowOut;
+function pauseForPrivacy(){
+  if(session){closeMic();micHint.textContent='Mikrofon dimatikan. Ketuk untuk memulai lagi.'}
+  if(moving)stopMotion();
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseForPrivacy()});
+window.addEventListener('pagehide',pauseForPrivacy);
+
+// Jar. One complete shuffled bag before any reason repeats.
+let pool=[],previous='',seen=0,moving=false,lastAcceleration=null,lastShake=0,shaking=false,finished=false;
+const end=$('#end'),motion=$('#motion');
+function nextReason(){
+  if(!pool.length){
+    pool=[...config.alasan];
+    for(let i=pool.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];
+    }
+    if(pool.length>1&&pool[pool.length-1]===previous)pool.unshift(pool.pop());
+  }
+  return previous=pool.pop();
+}
+function takeNote(){
+  if(shaking||modal.open||!candleOut)return;
+  shaking=true;$('#jar').classList.add('wiggle');
+  setTimeout(()=>{
+    shaking=false;$('#jar').classList.remove('wiggle');
+    if(modal.open)return;
+    const reason=nextReason();seen=Math.min(config.alasan.length,seen+1);
+    popup('reason','Terima kasih…',reason);
+    modalButton('Ambil satu lagi',()=>{modal.close();takeNote()});
+    $('#reasonCount').textContent=seen+' dari '+config.alasan.length+' pesan terbaca';
+    $('#jarHelp').textContent='Ambil pesan lain atau gulir ke bawah untuk penutup.';
+    end.hidden=false;
+  },reduced.matches?50:650);
+}
+$('#jar').onclick=takeNote;
+function onMotion(e){
+  const a=e.accelerationIncludingGravity||e.acceleration;
+  if(!a||a.x==null||!near('#reasons')||modal.open)return;
+  if(lastAcceleration){
+    const jerk=Math.hypot(a.x-lastAcceleration.x,a.y-lastAcceleration.y,a.z-lastAcceleration.z);
+    const time=performance.now();
+    if(jerk>13&&time-lastShake>1500){lastShake=time;takeNote()}
+  }
+  lastAcceleration={x:a.x,y:a.y,z:a.z};
+}
+function stopMotion(){
+  window.removeEventListener('devicemotion',onMotion);
+  moving=false;lastAcceleration=null;motion.textContent='Aktifkan goyangan HP';
+}
+motion.onclick=async()=>{
+  if(moving){stopMotion();$('#jarHelp').textContent='Ketuk stoples untuk mengambil satu pesan.';return}
+  try{
+    if(typeof DeviceMotionEvent.requestPermission==='function'&&await DeviceMotionEvent.requestPermission()!=='granted')throw Error();
+    moving=true;motion.textContent='Matikan goyangan HP';
+    $('#jarHelp').textContent='Goyangkan HP pelan atau ketuk stoplesnya.';
+    window.addEventListener('devicemotion',onMotion);
+  }catch{$('#jarHelp').textContent='Sensor tidak tersedia. Ketuk stoples untuk mengambil pesan.'}
+};
+function finalWish(){
+  finished=true;stopMotion();
+  popup('final','Happy Birthday!',config.akhir);
+  content.append(element('p',config.pengirim,'salutation'));
+  modalButton('Lihat dari awal',()=>{modal.close();jump('#birthday')});
+}
+$('#again').onclick=finalWish;
+function progress(){
+  if($('#story').hidden)return;
+  const total=Math.max(1,document.documentElement.scrollHeight-innerHeight);
+  document.body.classList.toggle('down',scrollY>innerHeight*.42);
+  if(session&&!near('#cake')){closeMic();micHint.textContent='Mikrofon dimatikan. Ketuk untuk memulai lagi.'}
+  $('.progress').style.transform='scaleX('+Math.min(1,Math.max(0,scrollY/total))+')';
+  if(!end.hidden&&!finished&&!modal.open&&scrollY>=total-12)finalWish();
+}
+let drawing=false;
+addEventListener('scroll',()=>{if(!drawing){drawing=true;requestAnimationFrame(()=>{drawing=false;progress()})}},{passive:true});
+addEventListener('resize',progress);
+modal.addEventListener('close',()=>{if(!shaking)requestAnimationFrame(progress)});
+
