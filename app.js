@@ -40,11 +40,16 @@ function check(){
     setTimeout(()=>{pin='';showPin();busy=false},430);return;
   }
   promptCode('Just for you ♡');
-  setTimeout(()=>$('#lock').classList.add('leaving'),240);
   setTimeout(()=>{
-    $('#lock').hidden=true;$('#mail').hidden=false;document.body.classList.add('mailing');
-    window.scrollTo(0,0);$('#open').focus({preventScroll:true});
-  },680);
+    const lock=$('#lock'), mail=$('#mail');
+    lock.inert=true;
+    lock.classList.add('leaving');
+    mail.hidden=false;
+    document.body.classList.add('mailing');
+    window.scrollTo(0,0);
+    $('#open').focus({preventScroll:true});
+    setTimeout(()=>{lock.hidden=true},reduced.matches?0:900);
+  },reduced.matches?90:250);
 }
 function hit(btn){
   if(busy||!btn)return;
@@ -64,17 +69,27 @@ document.addEventListener('keydown',e=>{
   if(btn){e.preventDefault();btn.classList.add('pressed');setTimeout(()=>btn.classList.remove('pressed'),145);hit(btn)}
 });
 async function openEnvelope(){
-  const wait=ms=>new Promise(ok=>setTimeout(ok,reduced.matches?ms*.22:ms));
+  const wait=ms=>new Promise(ok=>setTimeout(ok,reduced.matches?ms*.14:ms));
   $('#open').disabled=true;$('#open').classList.add('opening');
-  await wait(1550);
+  await wait(1680);
   if(!reduced.matches)Garden.bloom();
-  await wait(1160);
+  await wait(1350);
   $('#loading').hidden=false;
-  await wait(1800);
+  await wait(1970);
   $('#story').hidden=false;document.body.className='reading';
-  $('#mail').classList.add('fading');
   window.scrollTo(0,0);$('#birthday h1').focus({preventScroll:true});
-  await wait(720);
+  // Carry the flower from the loading screen to the top of the greeting.
+  const from=$('#loading .crest'),to=$('#birthday .crest');
+  if(!reduced.matches && to.animate){
+    const a=from.getBoundingClientRect(),b=to.getBoundingClientRect();
+    const offset=a.top+a.height/2-b.top-b.height/2;
+    const path=[{transform:'translateY('+offset+'px) scale('+(a.width/b.width)+')'},{transform:'none'}];
+    const options={duration:1080,easing:'cubic-bezier(.6,0,.16,1)'};
+    to.animate(path,options);
+    from.animate([{transform:'none'},{transform:'translateY('+(-offset)+'px) scale('+(b.width/a.width)+')'}],{...options,fill:'forwards'});
+  }
+  $('#mail').classList.add('fading');
+  await wait(1110);
   $('#mail').hidden=true;$('#bloom').replaceChildren();
   progress();
 }
@@ -403,10 +418,58 @@ function progress(){
   document.body.classList.toggle('down',scrollY>innerHeight*.42);
   if(session&&!near('#cake')){closeMic();micHint.textContent='Mikrofon dimatikan. Ketuk untuk memulai lagi.'}
   $('.progress').style.transform='scaleX('+Math.min(1,Math.max(0,scrollY/total))+')';
-  if(!end.hidden&&!finished&&!modal.open&&scrollY>=total-12)finalWish();
+  const atEnd=!end.hidden&&!finished&&!modal.open&&scrollY>=total-12;
+  if(!atEnd){clearTimeout(finalTimer);finalTimer=0}
+  else if(!finalTimer){
+    finalTimer=setTimeout(()=>{
+      finalTimer=0;
+      if(!finished&&!modal.open&&innerHeight+scrollY>=document.documentElement.scrollHeight-12)finalWish();
+    },reduced.matches?0:660);
+  }
 }
-let drawing=false;
+let drawing=false,finalTimer=0;
 addEventListener('scroll',()=>{if(!drawing){drawing=true;requestAnimationFrame(()=>{drawing=false;progress()})}},{passive:true});
 addEventListener('resize',progress);
 modal.addEventListener('close',()=>{if(!shaking)requestAnimationFrame(progress)});
+
+// Reveal individual reading units, including controls unlocked later in the story.
+// A separate outer boundary prevents flicker when the browser toolbar resizes.
+function prepareReveals(){
+  if(!('IntersectionObserver' in window))return;
+  const pieces=$$(`
+    #birthday > :not(.crest), #story section > h2, #story section > .hint,
+    #bouquet, #petalCount, .paper, #letterDate, #greeting, #paragraphs p, #closing, #sign,
+    .print, #record, .track, #backToBG, #cakeArt, #mic, #manual,
+    #jar, #motion, #reasonCount, #end > *
+  `);
+  let firstGreeting=true;
+  const enter=new IntersectionObserver(entries=>{
+    const arriving=entries.filter(e=>e.isIntersecting&&!e.target.classList.contains('in-view'));
+    if(!arriving.length)return;
+    const initial=firstGreeting&&arriving.some(e=>e.target.closest('#birthday'));
+    if(initial)firstGreeting=false;
+    const backwards=!initial&&arriving[0].boundingClientRect.top<innerHeight*.25;
+    arriving.sort((a,b)=>(a.boundingClientRect.top-b.boundingClientRect.top)*(backwards?-1:1));
+    arriving.forEach(({target},index)=>{
+      const intro=initial&&target.closest('#birthday');
+      const delay=intro?500+index*118:Math.min(index,4)*85;
+      target.style.setProperty('--lag',delay+'ms');
+      target.classList.add('in-view');
+    });
+  },{rootMargin:'-8px 0px -12px 0px',threshold:0});
+  const reset=new IntersectionObserver(entries=>{
+    for(const e of entries){
+      if(!e.isIntersecting){
+        e.target.style.setProperty('--direction',e.boundingClientRect.bottom<0?'-1':'1');
+        e.target.classList.remove('in-view');
+      }
+    }
+  },{rootMargin:'55px 0px'});
+  pieces.forEach(part=>{
+    part.classList.add('reveal');
+    enter.observe(part);
+    reset.observe(part);
+  });
+}
+prepareReveals();
 

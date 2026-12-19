@@ -102,10 +102,17 @@ const Garden = (() => {
   // Each flower unfolds from the center, one curved petal at a time.
   function bloom(){
     const tall=innerHeight>=innerWidth, rows=tall?6:4, cols=tall?4:7;
-    document.querySelector('#bloom').innerHTML=repeat(cols*rows,i=>{
-      const x=i%cols,y=Math.floor(i/cols),kind=[0,1,2,4,0,3][i%6];
-      const t= Math.hypot(x-(cols-1)/2,y-(rows-1)/2)*.145;
-      return `<div style="left:${(x+.46+rand()*.12)*100/cols}%;top:${(y+.38+rand()*.22)*100/rows}%;--d:${t}s;transform:translate(-50%,-50%) rotate(${i*47}deg)">${svg('-64 -64 128 128',repeat(5,n=>`<g transform="rotate(${n*72})"><g class="unfold" style="--p:${.048*n}s">${use('petal'+kind)}</g></g>`)+`<g class="unfold" style="--p:.24s">${use('pollen')}</g>`)}</div>`
+    const center=document.querySelector('.note .crest').getBoundingClientRect();
+    const layer=document.querySelector('#bloom'),bounds=layer.getBoundingClientRect();
+    const cx=(center.left+center.width/2-bounds.left)/bounds.width;
+    const cy=(center.top+center.height/2-bounds.top)/bounds.height;
+    // Let the first blossom open on the note and spread out in an uneven wave.
+    layer.innerHTML=repeat(cols*rows+1,i=>{
+      const x=i?((i-1)%cols+.29+rand()*.42)/cols:cx;
+      const y=i?(Math.floor((i-1)/cols)+.31+rand()*.38)/rows:cy;
+      const kind=[0,1,2,4,0,3][i%6];
+      const t=i ? .13+Math.hypot((x-cx)*cols,(y-cy)*rows)*.147+rand()*.085:0;
+      return `<div style="left:${x*100}%;top:${y*100}%;--d:${t}s;transform:translate(-50%,-50%) rotate(${i*47}deg)">${svg('-64 -64 128 128',repeat(5,n=>`<g transform="rotate(${n*72})"><g class="unfold" style="--p:${.048*n}s">${use('petal'+kind)}</g></g>`)+`<g class="unfold" style="--p:.24s">${use('pollen')}</g>`)}</div>`
     });
   }
   return {svg,use,repeat,crest,decorate,bloom,seed};

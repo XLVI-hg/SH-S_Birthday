@@ -36,8 +36,8 @@ em{color:var(--rose)}
 #sound{position:fixed;right:max(env(safe-area-inset-right),clamp(16px,2.6vw,40px));top:calc(env(safe-area-inset-top) + clamp(16px,3.7vh,36px));z-index:6}
 #sound.on{background:#ffb2c5;color:#4e142e}
 .stage{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 64px) 20px calc(env(safe-area-inset-bottom) + 46px);position:relative}
-#lock{--diam:clamp(56px,8.35svh,71px);--gap:clamp(11px,1.68svh,17px);transition:opacity .45s,filter .45s}
-#lock.leaving{opacity:0;filter:blur(6px)}
+#lock{--diam:clamp(56px,8.35svh,71px);--gap:clamp(11px,1.68svh,17px);transition:opacity .64s ease,transform .8s cubic-bezier(.43,0,.22,1)}
+#lock.leaving{opacity:0;transform:scale(.945) translateY(-12px);pointer-events:none}
 .glass{width:min(398px,100%);position:relative;border-radius:31px;border:1px solid #ffccce50;padding:clamp(53px,7.25svh,68px) 18px clamp(24px,3.7svh,35px);background:linear-gradient(146deg,#ffb3c11c,transparent 48%,#efa9b416),#6d384e78;box-shadow:0 26px 80px #17031461,inset 0 1px 1px #fff1dd1f,inset 0 0 50px #ffb8cb08;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
 .crest{width:165px;display:block;margin:0 auto;filter:drop-shadow(0 6px 11px #5b112952)}
 .glass>.crest{position:absolute;top:0;left:50%;transform:translate(-50%,-49%);width:clamp(148px,19svh,180px)}
@@ -88,8 +88,10 @@ em{color:var(--rose)}
 }
 
 /* Folded stationery */
-#mail{background:radial-gradient(ellipse at 50% 46%,#fff7e9,#f5e8d5 60%,#edd8bf);color:var(--ink);animation:arrive .58s both;overflow:hidden}
-#mail.fading{position:fixed;inset:0;z-index:4;transition:opacity .7s;opacity:0;animation:none;pointer-events:none}
+.mailing{overflow:hidden}
+#mail{position:fixed;inset:0;z-index:4;min-height:0;background:radial-gradient(ellipse at 50% 46%,#fff7e9,#f5e8d5 60%,#edd8bf);color:var(--ink);animation:arrive .88s ease-in-out backwards;overflow:hidden}
+#mail.fading{transition:opacity 1.05s ease-in-out;opacity:0;pointer-events:none}
+#mail.fading #loading :is(em,.bar){opacity:0;translate:0 12px;transition:opacity .36s,translate .58s}
 @keyframes arrive{from{opacity:0}to{opacity:1}}
 #open{position:relative;display:block;perspective:1100px;transition:transform .9s}
 .envelope{position:relative;display:block;width:clamp(210px,63vw,316px);aspect-ratio:1.44;filter:drop-shadow(0 16px 14px #85452e3b);animation:hoverLetter 4s ease-in-out infinite;perspective:900px}
@@ -109,7 +111,7 @@ em{color:var(--rose)}
 .note .crest{width:37%;margin-bottom:4%}
 .tap{position:absolute;left:0;right:0;top:calc(100% + 42px);font:1.8rem Hand,cursive;color:#94405a;transition:opacity .25s}
 #open.opening{transform:translateY(46px)}
-.opening .envelope{animation:none}
+.opening .envelope{animation-play-state:paused}
 .opening .lid{z-index:0;transform:rotateX(180deg)}
 .opening .note{transform:translateY(-74%) rotate(-4deg);z-index:1}
 .opening .fold{z-index:2}
@@ -119,11 +121,11 @@ em{color:var(--rose)}
 @media(orientation:landscape){#bloom>div{width:max(27vw,48vh)}}
 .unfold{transform:scale(.001);animation:unfold .83s cubic-bezier(.27,.71,.32,1.07) calc(var(--d) + var(--p)) both;transform-origin:0 0}
 @keyframes unfold{0%{transform:scale(.015) rotate(-33deg);opacity:0}55%{opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
-#loading{background:radial-gradient(ellipse at center,#733048,#310c20);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:26px;animation:arrive .45s both}
+#loading{background:radial-gradient(ellipse at center,#733048,#310c20);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:26px;animation:arrive .83s ease-in-out backwards}
 #loading em{font:italic 1.85rem var(--serif);color:var(--cream)}
 .bar,#meter{height:4px;width:178px;background:#ffe6ed2b;border-radius:6px;overflow:hidden}
 .bar i,#meter i{display:block;width:100%;height:100%;background:#ffaec4;transform-origin:left center;transform:scaleX(0)}
-.bar i{animation:load 1.4s .2s ease-in-out both}
+.bar i{animation:load 1.43s .36s ease-in-out both}
 @keyframes load{to{transform:scaleX(1)}}
 /* Birthday and letter */
 .reading .bough{opacity:.58}
@@ -205,7 +207,7 @@ html:has(dialog[open]){overflow:hidden}
 dialog{border:0;padding:0;color:var(--ink);background:#fff5ed;border-radius:22px;width:min(calc(100vw - 44px),386px);max-width:96vw;max-height:88dvh;overflow:auto;box-shadow:0 23px 100px #1800128c}
 dialog[open]{animation:pop .38s cubic-bezier(.18,.85,.35,1.1)}
 dialog::backdrop{background:#1e061ec7;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-@keyframes pop{0%{transform:scale(.9) translateY(24px);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes pop{0%{transform:scale(.98) translateY(6px);opacity:0}100%{transform:scale(1);opacity:1}}
 #content{padding:42px 28px 35px}
 #content>.stamp{width:92px;margin:0 auto 12px}
 #modalTitle{font-size:2.45rem}
@@ -237,8 +239,49 @@ dialog.photo{border-radius:3px;width:min(90vw,540px)}
   .glass h1{font-size:1.95rem}
 }
 @media(prefers-reduced-motion:no-preference){
-  #story:not([hidden]) #birthday>*:not(#scroll){animation:enterTitle .9s .17s both}
-  #story:not([hidden]) #birthday h1{animation-delay:.38s}
-  #story:not([hidden]) #birthday #date{animation-delay:.55s}
-  @keyframes enterTitle{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  #open{animation:envelopeEntrance 1.03s .26s cubic-bezier(.21,.75,.24,1) backwards}
+  .tap{animation:arrive .67s .88s backwards}
+  @keyframes envelopeEntrance{
+    from{opacity:0;translate:0 32px;scale:.89;rotate:-4deg}
+    to{opacity:1;translate:0 0;scale:1;rotate:0deg}
+  }
+  #bloom:has(>div){animation:bloomSpread 2.25s ease-out both}
+  @keyframes bloomSpread{from{transform:scale(.97)}to{transform:scale(1.1)}}
+  #bloom>div:first-child{z-index:1}
+  #loading>.crest{animation:arrive .65s .25s backwards}
+  #loading>em{animation:arrive .72s .38s backwards}
+  /* Keep each element's transform free for the photo tilt, record and jar. */
+  .reveal{--rise:19px;--fade:.88s;--travel:1.02s}
+  :is(#bouquet,.paper,.print,#cakeArt,#jar,#record).reveal{
+    --rise:32px;--fade:1s;--travel:1.16s
+  }
+  :is(#paragraphs p,.track,.hint,#closing,#sign).reveal{--rise:13px}
+  .reveal:not(.in-view){
+    opacity:0;translate:0 calc(var(--direction,1) * var(--rise));pointer-events:none
+  }
+  .reveal.in-view{
+    opacity:1;translate:none;
+    transition:opacity var(--fade) cubic-bezier(.23,.51,.28,1) var(--lag,0ms),
+               translate var(--travel) cubic-bezier(.2,.7,.25,1) var(--lag,0ms),
+               transform .32s ease;
+  }
+  button.reveal:focus-visible,.reveal:has(button:focus-visible){
+    transition:none;opacity:1;translate:none;pointer-events:auto
+  }
+  dialog[open]{animation:pop .48s cubic-bezier(.16,.78,.23,1)}
+  dialog.photo[open]{animation:arrive .46s ease both}
+  dialog.photo[open] img{animation:focusPhoto .62s cubic-bezier(.22,.65,.25,1) both}
+  @keyframes focusPhoto{from{transform:scale(.966);opacity:.4}to{transform:none;opacity:1}}
+  dialog[open]::backdrop{animation:arrive .36s both}
+  dialog.final[open]{animation:pop .76s cubic-bezier(.17,.77,.22,1)}
+  dialog.final[open]::backdrop{animation-duration:.58s}
+  @supports (transition-behavior:allow-discrete){
+    dialog:not([open]){
+      opacity:0;translate:0 10px;transition:opacity .22s,translate .22s,
+      display .22s allow-discrete,overlay .22s allow-discrete;
+    }
+    dialog:not([open])::backdrop{
+      opacity:0;transition:opacity .22s,display .22s allow-discrete,overlay .22s allow-discrete
+    }
+  }
 }
