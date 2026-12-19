@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>December Bloom · Pasang notifikasi email</title>
+<style>
+:root{--wine:#592238;--ink:#382630;--rose:#923d5d;--muted:#70555e;--line:#ead5ce}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#fcf6f0;font:16px/1.6 system-ui,sans-serif}
+main{max-width:800px;margin:0 auto;padding:36px clamp(18px,5vw,40px) 70px}
+header{padding:10px 0 22px}header small{font:600 .74rem system-ui;letter-spacing:.16em;color:var(--rose)}
+h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.15;color:var(--wine);margin:12px 0}
+h1{font-size:clamp(2.4rem,6vw,3.8rem);letter-spacing:-.035em}h1 i{color:var(--rose)}h2{font-size:1.75rem}
+p{margin:10px 0}section,aside{background:#fffdfa;border:1px solid var(--line);border-radius:18px;margin-bottom:16px;padding:clamp(16px,4vw,28px)}
+aside{background:#f9e6e6}li{margin:.64em 0}ul,ol{padding-left:1.38em}
+a{color:var(--rose);text-underline-offset:3px;overflow-wrap:anywhere}
+label{display:block;margin-top:20px;font-weight:600}
+input,textarea{font:16px/1.5 ui-monospace,monospace;width:100%;border-radius:9px;padding:12px;color:var(--ink);border:1px solid #bd8a99;background:#fff;margin-top:6px}
+textarea{font-size:13px;height:260px}
+button,.next{border:1px solid var(--wine);border-radius:26px;padding:10px 18px;margin:12px 7px 5px 0;font:600 .96rem/1.55 system-ui;cursor:pointer;display:inline-block;background:var(--wine);color:white;text-decoration:none}
+.next{background:transparent;color:var(--wine)}
+:focus-visible{outline:3px solid #b95177;outline-offset:3px}
+code{background:#f9e9e7;padding:.07em .27em;border-radius:4px;overflow-wrap:anywhere;font-size:.95em}
+summary{cursor:pointer;color:var(--wine);font-weight:600}
+details{margin-top:12px;border-top:1px solid var(--line);padding-top:14px}
+footer,.hint{font-size:.91rem;color:var(--muted)}
+#note{color:#75304b;font-weight:600}
+@media(max-width:450px){button,.next{width:100%;margin:9px 0 0;text-align:center}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<small>DECEMBER BLOOM　/　23 DECEMBER</small>
+<h1>Notifikasi <i>untuk Ivan</i></h1>
+<p>Pakai akun Google pribadi untuk menerima kabar dari hadiah ini. Syence tetap bisa menikmati semuanya kalau memilih <b>Keep private</b>.</p>
+</header>
+<section>
+<h2>1. Gabungkan tiga file</h2>
+<p>Ekstrak ZIP proyek lama dan ZIP pembaruan ke dua folder terpisah. Dari folder <b>website</b> di pembaruan, salin tiga file ini ke folder <b>december-bloom</b> yang berisi <code>app.js</code> dan <code>personal.js</code>.</p>
+<ul>
+<li><code>index.html</code> menggantikan file lama. Simpan cadangan kalau sudah kamu edit lagi.</li>
+<li><code>receipts.js</code> dan <code>receipts.css</code> adalah dua file baru.</li>
+</ul>
+<p>Pertahankan <code>personal.js</code>, <code>app.js</code>, folder media, aset dan file proyek lain. Pembaruan menyesuaikan huruf kapital pada jalur <code>assets/Unbox.MOV</code> agar cocok dengan ZIP asli. Pertahankan nama itu.</p>
+<p><strong>Jangan unggah panduan ini, folder google-only, atau tautan khusus ke GitHub.</strong> Alamat email dan kunci undangan tidak perlu ditulis di file situs.</p>
+<p class="hint">Kalau situs sudah online, perbarui ketiga file itu di folder yang dipakai GitHub Pages. Kalau baru membuat repo, letakkan halaman utama di folder yang dipublikasikan. Di Settings → Pages pilih Deploy from a branch, lalu cabang dan folder yang memuat index.html. Gunakan tautan dari Visit site setelah publikasi selesai.</p>
+</section>
+<aside>
+<b>Sebelum memublikasikan</b>
+<p>GitHub Pages umumnya dapat diakses publik. Siapa pun yang membuka file situs dapat melihat kode enam digit dan membaca pesan pribadi di <code>personal.js</code>. Tautan khusus hanya mengatur notifikasi. Jika kamu ingin menjaga kerahasiaan isi surat dan foto, pilih hosting dengan kontrol akses sebelum memublikasikan.</p>
+<p>Hanya publikasikan media yang boleh kamu bagikan. Video Unbox.MOV sekitar 78 MiB, melebihi batas 25 MiB per file untuk unggahan browser GitHub. Gunakan Git untuk file tersebut jika kamu punya izin membagikannya.</p>
+</aside>
+<section>
+<h2>2. Siapkan kode email</h2>
+<p>Masukkan alamat situs hadiah, misalnya <code>https://namakamu.github.io/december-bloom/</code>. Gunakan alamat halaman yang terbuka di HP. Alamat repo github.com tidak akan berfungsi di sini.</p>
+<label for="addr">Alamat GitHub Pages</label>
+<input id="addr" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://namakamu.github.io/december-bloom/">
+<p class="hint">Belum punya alamat situs? Kosongkan dulu. Kamu akan menerima potongan tautan untuk ditempel di belakang alamat situs nanti. Panduan ini membuat kode di perangkatmu tanpa mengirim alamat yang kamu ketik.</p>
+<button id="copy" type="button">Salin kode Google</button>
+<a class="next" href="https://script.google.com/home/projects/create" target="_blank" rel="noopener noreferrer">Buka Google Apps Script ↗</a>
+<p id="note" role="status"></p>
+<details id="manual"><summary>Lihat atau salin kode secara manual</summary>
+<p>Bila tombol salin tidak bekerja, klik kotak di bawah dan tekan Ctrl+A lalu Ctrl+C. Versi kosong juga tersedia di <code>google-only/Code.gs</code>.</p>
+<textarea id="source" readonly spellcheck="false" aria-label="Kode Google Apps Script"></textarea>
+</details>
+<noscript>Buka google-only/Code.gs dengan editor teks, lalu isi GIFT_URL dengan alamat situsmu di antara tanda petik tunggal.</noscript>
+</section>
+<section>
+<h2>3. Aktifkan di akun Google kamu</h2>
+<ol>
+<li>Masuk dengan akun Google yang akan menerima email. Buat proyek baru di Google Apps Script jika editor belum terbuka.</li>
+<li>Buka <b>Code.gs</b>, hapus kode bawaan, tempel kode yang disalin dari langkah 2, lalu simpan dengan Ctrl+S.</li>
+<li>Klik <b>Deploy → New deployment</b>. Klik ikon roda gigi untuk memilih <b>Web app</b>.</li>
+<li>Pilih <b>Execute as → Me</b> dan <b>Who has access → Anyone</b> agar penerima tidak perlu login. Periksa izin yang diminta lalu pilih <b>Deploy</b> dan selesaikan otorisasi Google untuk proyek milikmu. Salin <b>Web app URL</b> berakhiran <code>/exec</code> sebagai cadangan, lalu klik <b>Done</b>.</li>
+<li>Di daftar fungsi dekat tombol <b>Run</b>, pilih <b>setup</b>. Klik <b>Run</b>. Berikan izin saat diminta untuk membaca alamat akun kamu dan mengirim email. Jangan jalankan <code>doPost</code> secara manual.</li>
+<li>Cari email <b>December Bloom · Tautan hadiah siap</b> di Gmail. Gunakan seluruh tautan yang memuat <code>#gift=</code>. Kalau kamu membiarkan alamat kosong, tempel potongan itu tepat setelah garis miring terakhir alamat situs.</li>
+</ol>
+<p class="hint">Pilih Anyone hanya untuk Web app. Biarkan akses editor proyek Google tetap privat. Jika pilihan Anyone tidak tersedia di akun kantor atau kampus, coba akun Google pribadi.</p>
+</section>
+<section>
+<h2>4. Uji di HP, lalu ganti tautan</h2>
+<ol>
+<li>Buka tautan lengkap dari email di browser HP dan pilih <b>Share updates</b>. Cek email pertama. Lanjutkan dengan kode hadiah seperti biasa, buka satu bunga, lalu cek ringkasan.</li>
+<li>Buka pesan rahasia. Tunggu sebentar di bagian paling bawah. Konfirmasi membaca hanya tercatat saat tombol <b>Tell Ivan I’ve read this</b> ditekan.</li>
+<li>Sesudah pengujian, jalankan <b>resetLink</b> di Apps Script. Ini menghapus progres uji di server, menonaktifkan notifikasi tautan lama dan mengirim tautan baru ke email kamu. Email yang sudah ada tetap tersimpan.</li>
+<li><strong>Kirim hanya tautan terbaru ke penerima.</strong> Untuk melihat situs sendiri, pakai alamat biasa tanpa bagian <code>#gift=</code>. Jangan unggah tautan lengkap ke repo, status publik, atau layanan pemendek tautan.</li>
+</ol>
+</section>
+<section>
+<h2>Membaca laporan</h2>
+<p>Email pertama mencatat pembukaan tautan setelah pengunjung memilih <b>Share updates</b>. Kalau pengunjung memilih <b>Keep private</b> atau menutup dialog pilihan, situs tetap berfungsi dan tidak mengirim progres. <b>Stop sharing</b> menghentikan pembaruan berikutnya untuk halaman itu. Pilihan ditanyakan lagi saat memuat ulang tautan khusus.</p>
+<p>Email menampilkan progres pertama setiap bagian dalam WIB. Aktivitas berdekatan digabung sekitar 5,5 detik. Progres yang sama tidak dilaporkan berulang kali walaupun halaman dimuat ulang.</p>
+<ul>
+<li><b>Semua pesan sudah dibuka</b> berarti amplop dibuka, awal dan akhir surat utama tampil, pesan rahasia dibuka, kelima bunga dan ketujuh catatan di toples dibuka, serta ucapan penutup muncul. Membuka pesan, mencapai akhir, dan menekan tombol konfirmasi adalah tiga hal yang berbeda.</li>
+<li><b>Musik</b> meliputi musik latar dan empat lagu. Laporan membedakan pemutaran, pilihan dari daftar lagu, dan pemutar mencapai akhir. Pemutaran bisa otomatis. Melompat ke bagian akhir juga bisa memicu status selesai.</li>
+<li>Foto, video, teks pesan, isi doa dan audio mikrofon tidak dimasukkan dalam laporan. Situs mengirim kunci tautan dan kode aktivitas ke Google. Proyek menyimpan email pemilik, kunci tautan, serta progres dan waktu penerimaan. Penyedia hosting dan Google dapat memproses data teknis permintaan seperti biasa.</li>
+</ul>
+<details><summary>Bagaimana cara meminta rekap atau menonaktifkan laporan?</summary>
+<p>Di editor Google Apps Script, pilih fungsi lalu klik <b>Run</b>.</p>
+<ul><li><b>checkStatus</b> mengirim rekap terakhir ke akun kamu.</li><li><b>setup</b> mengirim ulang tautan aktif tanpa menghapus progres.</li><li><b>resetLink</b> mengganti kunci dan mengosongkan progres. Gunakan hanya kalau memang ingin memulai dari nol.</li><li><b>disableLink</b> menghapus kunci dan progres di properti proyek. Hadiah tetap bisa dibuka. Untuk menutup Web app juga, arsipkan deployment dari menu Deploy → Manage deployments.</li></ul>
+</details>
+<details><summary>Email belum masuk atau tidak muncul pilihan berbagi</summary>
+<p>Tidak ada email belum tentu berarti hadiah belum dibuka. Cek folder Spam dan Semua Email. Jalankan <b>checkStatus</b>. Pengiriman bisa tertunda atau gagal jika koneksi putus, halaman langsung ditutup, atau akses Google diblokir. Bila kuota habis, coba checkStatus setelah kuota pulih.</p>
+<p>Jika dialog tidak muncul, pastikan URL memuat seluruh bagian <code>#gift=</code> sampai karakter terakhir. Pastikan ketiga file sudah online di folder yang sama dan buka tautan dari tab baru. Tautan tanpa kode tambahan sengaja membuka situs tanpa notifikasi.</p>
+<p>Jika setup gagal menemukan alamat Web app, tempel alamat lengkap yang berakhir <code>/exec</code> dari Deploy → Manage deployments ke dalam tanda petik <code>WEB_APP_URL</code> di Code.gs. Simpan lalu jalankan setup lagi. Jika Web app meminta login Google di browser privat, periksa lagi akses Anyone. Jika mengubah kode yang melayani permintaan web, perbarui deployment melalui Edit → New version → Deploy.</p>
+</details>
+<details><summary>Seberapa akurat hasilnya?</summary>
+<p>Satu tautan menggabungkan semua aktivitas yang disetujui dari siapa pun yang memegang tautan itu. Tautan yang diteruskan atau dipakai sendiri dapat memengaruhi laporan. Laporan tidak memastikan identitas, perhatian, atau perasaan pembaca. Browser mengirim pembaruan tanpa membaca respons server.</p>
+<p>Untuk konfigurasi hadiah ini ada 33 jenis aktivitas unik. Setiap email otomatis yang berhasil mencakup sedikitnya satu aktivitas baru. Akun Google pribadi umumnya mendapat kuota 100 penerima per hari melalui Apps Script. Kuota juga dipakai oleh pengiriman lain dari akun itu dan dapat berubah.</p>
+</details>
+</section>
+<footer>Dokumentasi resmi　<a href="https://developers.google.com/apps-script/guides/web">Web app</a> · <a href="https://developers.google.com/apps-script/guides/services/quotas">Kuota email</a> · <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site">GitHub Pages</a> · <a href="https://docs.github.com/en/repositories/working-with-files/managing-files/adding-a-file-to-a-repository">Batas unggahan GitHub</a></footer>
+</main>
+<script>
+const blank = "// Simpan hanya di Google Apps Script milikmu. Jangan taruh file ini di GitHub.\n// Isi alamat publik hadiah, lengkap dengan https:// dan garis miring terakhir.\nconst GIFT_URL = '';\n// Biasanya biarkan kosong. Isi dengan URL /exec dari Deploy jika setup tidak menemukannya.\nconst WEB_APP_URL = '';\n\nconst FLOWERS = ['For your dreams', 'For your mornings', 'For your laughter', 'For the hard days', 'For you'];\nconst TRACKS = ['Need You The Most', 'Let You Break My Heart Again', 'Mr. Loverman', 'Iris Goo Goo Dolls'];\nconst NOTE_COUNT = 7;\nconst STORE = 'gift-v1';\n\nfunction labels_() {\n  const names = {\n    visit: 'Tautan dibuka dan pembaruan diizinkan',\n    envelope: 'Amplop dibuka',\n    letter_open: 'Awal surat utama tampil',\n    letter_end: 'Tanda tangan surat utama tampil',\n    secret_open: 'Pesan rahasia dibuka',\n    secret_end: 'Bagian akhir pesan rahasia tampil',\n    secret_confirm: 'Tombol konfirmasi sudah membaca ditekan',\n    play_0: 'Musik latar mulai diputar',\n    final: 'Ucapan penutup muncul'\n  };\n  FLOWERS.forEach((name, i) => names['flower_' + (i + 1)] = 'Bunga ' + (i + 1) + ' dibuka · ' + name);\n  for (let i = 1; i \u003c= NOTE_COUNT; i++) names['note_' + i] = 'Catatan toples ' + i + ' dibuka';\n  TRACKS.forEach((name, i) => {\n    names['play_' + (i + 1)] = 'Mulai diputar · ' + name;\n    names['chosen_' + (i + 1)] = 'Dipilih dari playlist dan diputar · ' + name;\n    names['end_' + (i + 1)] = 'Pemutar mencapai akhir · ' + name;\n  });\n  return names;\n}\n\nfunction stamp_() {\n  return Utilities.formatDate(new Date(), 'Asia/Jakarta', 'dd/MM/yyyy HH:mm:ss') + ' WIB';\n}\n\nfunction read_() {\n  return JSON.parse(PropertiesService.getScriptProperties().getProperty(STORE) || 'null');\n}\nfunction save_(state) {\n  PropertiesService.getScriptProperties().setProperty(STORE, JSON.stringify(state));\n}\nfunction deployment_() {\n  const url = WEB_APP_URL.trim() || ScriptApp.getService().getUrl() || '';\n  const match = /^https:\\/\\/script\\.google\\.com\\/macros\\/s\\/([a-zA-Z0-9_-]{24,220})\\/exec\\/?$/.exec(url);\n  if (!match) throw new Error('Deploy sebagai Web app dulu. Jika sudah, salin Web app URL yang berakhiran /exec ke WEB_APP_URL lalu jalankan setup lagi.');\n  return match[1];\n}\nfunction requireState_() {\n  const s = read_();\n  if (!s || !s.key) throw new Error('Tautan belum aktif. Jalankan setup dahulu.');\n  return s;\n}\nfunction withLock_(work) {\n  const lock = LockService.getScriptLock();\n  lock.waitLock(10000);\n  try { return work(); } finally { lock.releaseLock(); }\n}\n\n// Jalankan dari editor setelah Deploy. setup tidak menghapus progres lama.\nfunction setup() {\n  createLink_(false);\n}\n\n// Jalankan setelah uji coba. Tautan lama tetap membuka hadiah, tetapi tak mengirim email lagi.\nfunction resetLink() {\n  createLink_(true);\n}\nfunction createLink_(reset) {\n  const owner = Session.getEffectiveUser().getEmail();\n  if (!owner) throw new Error('Gunakan akun Google kamu dan beri izin Apps Script membaca alamat email kamu.');\n  const url = GIFT_URL.trim();\n  if (url && !/^https:\\/\\/[A-Za-z0-9.-]+(?:\\/[^?#\\s]*)?$/.test(url)) {\n    throw new Error('Isi GIFT_URL dengan alamat HTTPS hadiah tanpa parameter atau #. Bisa juga dikosongkan.');\n  }\n  const deployment = deployment_();\n  withLock_(() => {\n    const prev = read_();\n    if (prev && prev.owner !== owner) throw new Error('Gunakan akun pemilik awal project.');\n    const state = (!reset && prev && prev.key) ? prev : {\n      owner: owner,\n      key: (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '').toLowerCase(),\n      seen: {},\n      pending: []\n    };\n    const fragment = '#gift=' + deployment + '.' + state.key;\n    const body = [\n      'Halo Ivan,',\n      '',\n      url ? 'Salin alamat lengkap di bawah, termasuk bagian #gift= sampai karakter terakhir.' :\n        'Tambahkan baris berikut tepat setelah alamat situs hadiah, tanpa spasi, lalu bagikan alamat lengkapnya.',\n      '',\n      url + fragment,\n      '',\n      'Simpan tautan ini untuk penerima hadiah. Jangan unggah ke GitHub.',\n      'Pembaruan hanya aktif jika pengunjung memilih Share updates.',\n      'Setelah uji coba, jalankan resetLink untuk mendapatkan tautan baru dengan progres kosong.',\n      'Jalankan checkStatus kapan saja untuk meminta rekap ke email ini.'\n    ].join('\\n');\n    MailApp.sendEmail(owner, 'December Bloom · Tautan hadiah ' + (reset ? 'baru' : 'siap'), body);\n    save_(state);\n  });\n}\n\n// Menghapus kunci dan catatan progres di project. Tidak menghapus email yang sudah terkirim.\nfunction disableLink() {\n  withLock_(() => {\n    const state = requireState_();\n    if (state.owner !== Session.getEffectiveUser().getEmail()) throw new Error('Gunakan akun pemilik.');\n    PropertiesService.getScriptProperties().deleteProperty(STORE);\n  });\n}\n\nfunction count_(s, prefix, n) {\n  let total = 0;\n  for (let i = 1; i \u003c= n; i++) if (s[prefix + i]) total++;\n  return total;\n}\n\nfunction allMessages_(s) {\n  return !!(s.envelope && s.letter_open && s.letter_end && s.secret_open && s.final &&\n    count_(s, 'flower_', FLOWERS.length) === FLOWERS.length &&\n    count_(s, 'note_', NOTE_COUNT) === NOTE_COUNT);\n}\nfunction report_(state, fresh) {\n  const s = state.seen, labels = labels_();\n  const flag = id => s[id] ? '✓ ' : '– ';\n  const count = (prefix, n) => count_(s, prefix, n) + '/' + n;\n  const lines = ['December Bloom  ·  ' + stamp_(), ''];\n  if (!s.visit) return lines.concat([\n    'Belum ada pembaruan yang diterima.',\n    'Ini juga bisa terjadi jika pengunjung memilih Keep private atau pengiriman gagal.'\n  ]).join('\\n');\n  if (fresh.length) {\n    lines.push('BARU DITERIMA');\n    fresh.forEach(id => lines.push('• ' + labels[id] + '  (' + s[id] + ')'));\n    lines.push('');\n  }\n  if (allMessages_(s)) lines.push('SEMUA PESAN SUDAH DIBUKA', '');\n  lines.push('SURAT DAN UCAPAN');\n  ['visit', 'envelope', 'letter_open', 'letter_end', 'secret_open', 'secret_end', 'secret_confirm', 'final']\n    .forEach(id => lines.push(flag(id) + labels[id] + (s[id] ? '  (' + s[id] + ')' : '')));\n  lines.push('', 'BUNGA  ·  ' + count('flower_', FLOWERS.length));\n  FLOWERS.forEach((name, i) => lines.push(flag('flower_' + (i + 1)) + name));\n  lines.push('', 'CATATAN TOPLES  ·  ' + count('note_', NOTE_COUNT));\n  const notes = [];\n  for (let n = 1; n \u003c= NOTE_COUNT; n++) notes.push(flag('note_' + n) + n);\n  lines.push(notes.join('    '), '', 'MUSIK', flag('play_0') + labels.play_0,\n    'Playlist diputar ' + count('play_', TRACKS.length) + '  ·  mencapai akhir ' + count('end_', TRACKS.length));\n  TRACKS.forEach((name, i) => {\n    const n = i + 1;\n    const status = s['chosen_' + n] ? 'dipilih dan diputar' : s['play_' + n] ? 'diputar' : 'belum tercatat';\n    lines.push('• ' + name + '  ·  ' + status + (s['end_' + n] ? '  ·  mencapai akhir' : ''));\n  });\n  lines.push('', '✓ tercatat    – belum tercatat', '',\n    'Waktu menunjukkan kapan pembaruan pertama diterima. Rekap ini menggabungkan sesi dari tautan yang sama.',\n    'Bagian akhir yang tampil tidak membuktikan isi dibaca. Konfirmasi membaca hanya berasal dari tombol sukarela.',\n    'Lagu bisa berjalan otomatis atau digeser. Pemutar mencapai akhir tidak berarti seluruh lagu didengarkan.');\n  return lines.join('\\n');\n}\n\nfunction notify_(state, manual) {\n  if (!manual && !state.pending.length) return;\n  if (MailApp.getRemainingDailyQuota() \u003c 1) {\n    if (manual) throw new Error('Kuota email harian habis. Coba lagi setelah kuota pulih.');\n    return;\n  }\n  const ids = state.pending;\n  let title = 'Rekap progres hadiah';\n  if (!manual) {\n    const newlyComplete = allMessages_(state.seen) && ids.some(id => {\n      const before = Object.assign({}, state.seen);\n      delete before[id];\n      return !allMessages_(before);\n    });\n    if (newlyComplete) title = 'Semua pesan sudah dibuka';\n    else if (ids.includes('secret_confirm')) title = 'Konfirmasi membaca pesan rahasia';\n    else if (ids.includes('secret_end')) title = 'Akhir pesan rahasia tampil';\n    else if (ids.includes('secret_open')) title = 'Pesan rahasia dibuka';\n    else title = labels_()[ids[0]] + (ids.length > 1 ? ' (+' + (ids.length - 1) + ')' : '');\n  }\n  MailApp.sendEmail(state.owner, 'December Bloom · ' + title, report_(state, ids));\n  state.pending = [];\n  save_(state);\n}\n\nfunction checkStatus() {\n  withLock_(() => notify_(requireState_(), true));\n}\n\n// Web app publik. Tidak menerima alamat email, teks bebas, berkas, atau perintah lewat HTTP.\nfunction doGet() {\n  return ContentService.createTextOutput('December Bloom');\n}\nfunction doPost(e) {\n  const blank = () => ContentService.createTextOutput('OK');\n  try {\n    const raw = e && e.postData && e.postData.contents;\n    if (typeof raw !== 'string' || raw.length > 1800) return blank();\n    let p;\n    try { p = JSON.parse(raw); } catch (invalidJson) { return blank(); }\n    const labels = labels_();\n    if (!p || p.v !== 1 || typeof p.key !== 'string' || !Array.isArray(p.ids) ||\n        p.ids.length > Object.keys(labels).length || !p.ids.includes('visit') ||\n        !p.ids.every(id => typeof id === 'string' && Object.prototype.hasOwnProperty.call(labels, id)) ||\n        Object.keys(p).some(k => !['key','ids','v'].includes(k))) return blank();\n    const before = read_();\n    if (!before || !before.key || before.key !== p.key) return blank();\n    withLock_(() => {\n      const state = read_();\n      if (!state || !state.key || state.key !== p.key) return;\n      const now = stamp_();\n      p.ids.forEach(id => {\n        if (state.seen[id]) return;\n        state.seen[id] = now;\n        state.pending.push(id);\n      });\n      if (!state.pending.length) return;\n      save_(state); // Progres tetap tersimpan jika kuota email habis.\n      notify_(state, false);\n    });\n  } catch (err) {\n    // Jangan log payload atau kirim detail kesalahan ke pengunjung.\n    console.warn('Receipt could not be processed. Run checkStatus from the editor.');\n  }\n  return blank();\n}\n";
+const field=document.getElementById('addr'), area=document.getElementById('source'), note=document.getElementById('note');
+function update(){
+  note.textContent='';
+  const url=field.value.trim();
+  if(url && (!/^https:\/\/[a-zA-Z0-9.-]+(?:\/[^?#\s]*)?$/.test(url)||/^https:\/\/(?:www\.)?(?:github\.com|script\.google\.com)(\/|$)/i.test(url))){
+    area.value='';
+    note.textContent='Gunakan alamat situs HTTPS tanpa tanda ? atau #. Kamu juga bisa mengosongkan kolom ini.';
+    return false;
+  }
+  area.value=blank.replace("const GIFT_URL = '';",()=> 'const GIFT_URL = '+JSON.stringify(url)+';');
+  return true;
+}
+field.addEventListener('input',update);
+document.getElementById('copy').addEventListener('click',async()=>{
+  if(!update()){field.focus();return}
+  try{
+    await navigator.clipboard.writeText(area.value);
+    note.textContent='Kode disalin. Tempel di Code.gs pada langkah 3.';
+  }catch{
+    document.getElementById('manual').open=true;
+    area.focus();area.select();
+    note.textContent='Kode sudah dipilih. Tekan Ctrl+C atau Cmd+C untuk menyalin.';
+  }
+});
+update();
+</script>
+</body>
+</html>
+

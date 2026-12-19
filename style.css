@@ -28,7 +28,6 @@ main{position:relative;z-index:1}
 .speck{border-radius:100%;box-shadow:0 0 6px 1px #ffc88d6b}
 .sparkle{clip-path:polygon(50% 0,59% 36%,72% 46%,100% 50%,68% 57%,58% 68%,50% 100%,43% 67%,32% 56%,0 50%,36% 44%,43% 35%)}
 @keyframes twinkle{from{opacity:.24;transform:scale(.75)}to{opacity:.96;transform:scale(1.08)}}
-/* Always-on atmosphere. The light and branch layers move even without scrolling. */
 #dust,#aura{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 #aura::before,#aura::after{
   content:"";position:absolute;inset:0;will-change:transform,opacity;
@@ -96,7 +95,6 @@ main{position:relative;z-index:1}
 @media(max-width:660px){#drift>div:nth-child(n+21){display:none}}
 .mailing #drift{opacity:.81}
 .reading.down #drift{opacity:.74}
-/* Reduced motion retains a visible, short breeze, with no full-screen sweep. */
 .soft-motion #drift>div{top:var(--rest);animation:localBreeze var(--arc) var(--lead) ease-in-out infinite alternate}
 .soft-motion #drift i,.soft-motion #drift svg{animation:none}
 .soft-motion .bough svg{animation:smallSway 5.4s ease-in-out infinite alternate}
@@ -166,7 +164,6 @@ main{position:relative;z-index:1}
   #prompt{margin-top:6px}
 }
 
-/* Folded stationery */
 .mailing{overflow:hidden}
 #mail{position:fixed;inset:0;z-index:4;min-height:0;background:radial-gradient(ellipse at 50% 46%,#fff7e9,#f5e8d5 60%,#edd8bf);color:var(--ink);animation:arrive .88s ease-in-out backwards;overflow:hidden}
 #mail.fading{transition:opacity 1.05s ease-in-out;opacity:0;pointer-events:none}
@@ -206,7 +203,6 @@ main{position:relative;z-index:1}
 .bar i,#meter i{display:block;width:100%;height:100%;background:#ffaec4;transform-origin:left center;transform:scaleX(0)}
 .bar i{animation:load 1.43s .36s ease-in-out both}
 @keyframes load{to{transform:scaleX(1)}}
-/* Birthday and letter */
 .reading .bough{opacity:.58}
 .reading.down .bough{opacity:.18}
 .reading #drift{opacity:.88}
@@ -242,15 +238,82 @@ h2{font-size:clamp(2.65rem,11.5vw,4rem);letter-spacing:-.035em}
 #closing{font:italic 1.5rem/1.35 var(--serif);margin:23px 0;padding-left:15px;border-left:2px solid #e6a1b0;color:#872e4d}
 #sign{text-align:right;font:italic 1.2rem var(--serif)}
 #sign span{display:block;font:2.4rem Hand,cursive;color:#943656}
-#photos{padding-inline:20px}
-#prints{width:min(81%,312px);padding-top:54px}
-.print{background:#fff9f0;display:block;width:100%;padding:13px 13px 21px;color:var(--ink);box-shadow:0 15px 36px #1c051b55;transform:rotate(-6deg);transition:transform .35s;position:relative;margin-bottom:28px}
-.print:nth-child(even){transform:translateX(4%) rotate(5deg)}
-.print:before{content:"";position:absolute;top:-10px;left:34%;width:32%;height:25px;background:#ffe9cdb0;transform:rotate(3deg);box-shadow:0 2px 6px #5c33121a}
-.print span,.photo #modalTitle{display:block;font:1.42rem/1.15 Hand,cursive;margin-top:15px}
-.print img,.photo img{display:block;width:100%;background:#f4dddb}
-.print img{object-fit:cover;aspect-ratio:1.24;object-position:center}
-.print:hover,.print:focus-visible{transform:rotate(0) scale(1.055);z-index:2}
+
+/* Kolase 2xN untuk Foto dan Video */
+#photos{padding-inline:16px;width:min(100%,640px)}
+#prints{
+  width:100%;
+  padding-top:42px;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:24px 16px;
+  align-items:start;
+}
+.print{
+  background:#fff9f0;
+  display:block;
+  width:100%;
+  padding:8px 8px 14px;
+  color:var(--ink);
+  box-shadow:0 12px 28px #1c051b55;
+  transform:rotate(-2deg);
+  transition:transform .3s ease;
+  position:relative;
+  margin-bottom:0;
+}
+.print:nth-child(even){transform:rotate(2deg)}
+.print:before{
+  content:"";
+  position:absolute;
+  top:-8px;
+  left:32%;
+  width:36%;
+  height:18px;
+  background:#ffe9cdb0;
+  transform:rotate(2deg);
+  box-shadow:0 2px 6px #5c33121a;
+}
+.print span,.photo #modalTitle{
+  display:block;
+  font:1.15rem/1.15 Hand,cursive;
+  margin-top:10px;
+}
+.print .media-wrap{
+  position:relative;
+  width:100%;
+  background:#f4dddb;
+  overflow:hidden;
+}
+.print img,
+.print video,
+.photo img,
+.photo video{
+  display:block;
+  width:100%;
+  background:#f4dddb;
+}
+.print img,
+.print video{
+  object-fit:cover;
+  aspect-ratio:1/1;
+  object-position:center;
+}
+.play-badge{
+  position:absolute;
+  inset:0;
+  margin:auto;
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  background:#310e20aa;
+  color:#fff1e9;
+  display:grid;
+  place-items:center;
+  pointer-events:none;
+}
+.play-badge svg{width:18px;margin-left:2px}
+.print:hover,.print:focus-visible{transform:rotate(0) scale(1.03);z-index:2}
+
 #record{width:185px;margin:40px 0 33px;aspect-ratio:1;border-radius:50%;position:relative;background:repeating-radial-gradient(circle,#34223280 0 1px,#1e121ebb 2px 3px),conic-gradient(#180b16,#7d646d,#1f101e,#190c18,#846976,#1f101d,#180b16);box-shadow:0 12px 24px #16071c73,inset 0 0 0 3px #27151f;display:grid;place-items:center}
 #record div{width:42%;aspect-ratio:1;background:radial-gradient(circle,#381228 0 7%,transparent 8%),linear-gradient(#ffdcd6,#e490a2);border-radius:50%;display:grid;place-items:center}
 #record div svg{width:85%}
@@ -296,12 +359,11 @@ dialog::backdrop{background:#1e061ec7;backdrop-filter:blur(8px);-webkit-backdrop
 #dismiss svg{width:18px}
 dialog.photo{border-radius:3px;width:min(90vw,540px)}
 .photo #content{padding:14px 14px 28px}
-.photo img{max-height:65dvh;object-fit:contain}
+.photo img,
+.photo video{max-height:65dvh;object-fit:contain}
 .photo #modalTitle{font-size:1.6rem}
 #content .salutation{font:1.8rem Hand,cursive;color:#923552}
 @media(max-width:700px){.reading .bough{opacity:.62}.reading.down .bough{opacity:.15}}
-
-/* Keep the date clear of the corner spray on compact screens. */
 @media(max-height:730px){
   #birthday{padding:68px 16px 88px}
   #birthday .crest{width:108px;margin-bottom:14px}
@@ -346,13 +408,10 @@ dialog.photo{border-radius:3px;width:min(90vw,540px)}
     }
   }
 }
-
-/* Keep untransformed layout boxes stable while the reading animation is running. */
 #story .reveal{transition-property:transform}
 #story .reveal:not(.shown){opacity:0}
 #story button.reveal:focus-visible,#story .reveal:has(button:focus-visible){opacity:1!important;translate:none!important}
 .reading.down #sky .bough{opacity:.26}
-/* Soft mode keeps fades, glowing lights and visible petals without sweeping motion. */
 .soft-motion #lock.leaving,.soft-motion #open,.soft-motion #bloom,.soft-motion .envelope,
 .soft-motion .tap,.soft-motion #scroll i:before,.soft-motion #record,
 .soft-motion #jar,.soft-motion dialog img{animation:none!important;transform:none}
@@ -365,8 +424,6 @@ dialog.photo{border-radius:3px;width:min(90vw,540px)}
 .soft-motion dialog[open]{animation:arrive .42s ease both}
 .soft-motion #fire{animation:none}
 .soft-motion #drift{opacity:.94}
-
-/* A separate invitation, after the signature on the birthday letter. */
 #secretInvitation{margin:28px auto 0;text-align:center}
 #secretInvitation::before{content:"";display:block;height:1px;margin:0 auto 23px;width:81%;background:linear-gradient(90deg,transparent,#ca939d,transparent)}
 #secretButton{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 21px;min-height:49px;max-width:100%;border-radius:30px;color:#fff3ec;background:linear-gradient(130deg,#8a3c5c,#561d36);border:1px solid #752541;box-shadow:0 6px 14px #46112d24,inset 0 1px 1px #ffc8cd45;font-size:.95rem;line-height:1.32;transition:transform .22s,box-shadow .3s}
@@ -391,3 +448,25 @@ dialog.secret{width:min(calc(100vw - 28px),560px);max-height:90vh;max-height:90d
 .track:disabled .round svg{width:15px}
 .track small:empty{display:none}
 @media(max-width:360px){#secretButton{padding:12px 15px;font-size:.91rem;gap:8px}.secret #modalTitle{padding-inline:38px}.secretBody{padding-inline:20px}}
+
+#prints {
+  width: min(100%, 640px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 14px;
+  align-items: start;
+}
+.print video,
+.photo video {
+  display: block;
+  width: 100%;
+  background: #f4dddb;
+}
+.print video {
+  object-fit: cover;
+  aspect-ratio: 1.24;
+}
+.photo video {
+  max-height: 65dvh;
+  object-fit: contain;
+}

@@ -2,25 +2,9 @@
 const $=s=>document.querySelector(s);
 const $$=s=>Array.from(document.querySelectorAll(s));
 const config=window.HADIAH;
-const systemMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
-const reduced={matches:systemMotion.matches};
-const motionChoice=$('#motionChoice');
-function applyPreference(limited){
-  reduced.matches=limited;
-  document.documentElement.classList.toggle('soft-motion',limited);
-  motionChoice.hidden=!limited;
-}
-let fullBreeze=false;
-try{fullBreeze=sessionStorage.getItem('december-full-motion')==='on'}catch{}
-applyPreference(reduced.matches&&!fullBreeze);
-motionChoice.onclick=()=>{
-  applyPreference(false);
-  try{sessionStorage.setItem('december-full-motion','on')}catch{}
-};
-systemMotion.addEventListener?.('change',e=>{
-  try{sessionStorage.removeItem('december-full-motion')}catch{}
-  applyPreference(e.matches);
-});
+// Use full motion from the first frame, including on phones requesting less motion.
+const reduced={matches:false};
+document.documentElement.classList.remove('soft-motion');
 const icon=(name)=>Garden.svg('0 0 24 24',`<g fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">${({
   heart:'<path fill="currentColor" stroke="none" d="M12 21.4C9 19 1.3 14.2 1.3 8.4C1.3 2.2 8.7.8 12 6C15.3.8 22.7 2.2 22.7 8.4C22.7 14.2 15 19 12 21.4Z"/>',
   erase:'<path d="M9 4.5H20A2 2 0 0 1 22 6.5V17.5A2 2 0 0 1 20 19.5H9Q8 19.5 7 18.5L1.5 12L7 5.5Q8 4.5 9 4.5Z"/><path d="M11 9L17 15M17 9L11 15"/>',
@@ -88,13 +72,16 @@ document.addEventListener('keydown',e=>{
 });
 async function openEnvelope(){
   const wait=ms=>new Promise(ok=>setTimeout(ok,reduced.matches?ms*.78:ms));
+  if($('#open').disabled)return;
   $('#open').disabled=true;$('#open').classList.add('opening');
+  prepareBackground();
   await wait(1680);
   Garden.bloom();
   await wait(1350);
   $('#loading').hidden=false;
   await wait(1970);
   $('#story').hidden=false;document.body.className='reading';
+  startBackground();
   window.scrollTo(0,0);$('#birthday h1').focus({preventScroll:true});
   reveals.start();
   // Carry the flower from the loading screen to the top of the greeting.
@@ -221,6 +208,27 @@ config.foto.forEach((photo,i)=>{
   };
   $('#prints').append(print);
 });
+(config.video || []).forEach((vid, i) => {
+  const print = element('button', null, 'print');
+  const video = element('video');
+  video.src = vid.file || vid.video;
+  video.muted = true;
+  video.playsInline = true;
+  video.preload = 'metadata';
+  print.append(video, element('span', vid.keterangan || ''));
+  print.setAttribute('aria-label', 'Play video ' + (i + 1));
+  print.onclick = () => {
+    if (!audio.paused) audio.pause();
+    popup('photo', vid.keterangan || '', null, null);
+    const large = element('video');
+    large.src = video.src;
+    large.controls = true;
+    large.autoplay = true;
+    large.playsInline = true;
+    content.prepend(large);
+  };
+  $('#prints').append(print);
+});
 $('#cakeArt').innerHTML=Art.cake();
 $('#jar').innerHTML=Art.jar();
 $('#record div').innerHTML=Garden.crest;
@@ -230,6 +238,8 @@ const audio=$('#audio'),sound=$('#sound');
 const songs=config.playlist.map(s=>({...s,available:false}));
 const bg={judul:'Background music',file:config.musikLatar,available:false};
 let current=null,checking=true;
+let musicReady=false;
+let session=null; // active microphone session
 
 function localPath(file){
   if(!file)return '';
@@ -271,9 +281,9 @@ function updatePlayer(){
   const playing=!audio.paused&&!audio.ended;
   const hasSongs=songs.some(s=>s.available);
   const ready=hasSongs||bg.available;
-  sound.hidden=!ready;
-  $('#backToBG').hidden=!bg.available||current===bg;
-  const label=playing?'Pause music':current?'Resume music':bg.available?'Play background music':'Play music';
+  sound.hidden=!musicReady||!ready;
+  $('#backToBG').hidden=!musicReady||!bg.available||current===bg;
+  const label=playing?'Pause music':current&&!waitingForStart?'Resume music':bg.available?'Play background music':'Play music';
   sound.classList.toggle('on',playing);
   sound.innerHTML=icon(playing?'pause':'note');
   sound.title=label;sound.setAttribute('aria-label',label);
@@ -281,24 +291,76 @@ function updatePlayer(){
   for(const song of songs){
     const active=playing&&song===current;
     song.row.hidden=hasSongs&&!song.available;
-    song.row.disabled=!song.available;
+    song.row.disabled=!musicReady||!song.available;
     song.row.classList.toggle('active',active);
     song.row.setAttribute('aria-label',(song.available?(active?'Pause ':'Play '):'')+song.judul);
     song.row.querySelector('.round').innerHTML=icon(!song.available?'heart':active?'pause':'play');
   }
-  $('#musicStatus').textContent=current? (playing?'Now playing · ':'Paused · ')+current.judul :
+  $('#musicStatus').textContent=current&&(!waitingForStart||playing)? (playing?'Now playing · ':'Paused · ')+current.judul :
     hasSongs?'Tap a song to play it.':bg.available?'Tap the music note to listen.':checking?'':'Music isn’t available yet.';
 }
-function playSong(song){
-  if(!song?.available)return;
+// The envelope tap only prepares the track. No playback during the PIN or loading screen.
+function prepareBackground(){
+  const path=localPath(bg.file);
+  if(!path)return;
+  current=bg;
+  bg.available=true;
+  audio.preload='auto';
+  audio.loop=true;
+  audio.src=path;
+  audio.load();
+}
+// Only listen for a fallback gesture once the birthday greeting has been revealed.
+let waitingForStart=false;
+function stopStartup(){
+  if(!waitingForStart)return;
+  waitingForStart=false;
+  document.removeEventListener('click',retryBackground,true);
+  document.removeEventListener('keydown',retryBackground,true);
+}
+function retryBackground(event){
+  if(!waitingForStart||session||modal.open)return;
+  if(event.target.closest?.('#sound,#songs,#backToBG,#mic,#manual,video'))return;
+  if(event.type==='keydown'&&(event.repeat||event.altKey||event.ctrlKey||event.metaKey||
+     (event.key!=='Enter'&&event.key!==' '&&!/^\d$/.test(event.key))))return;
+  playSong(bg,true);
+}
+function startBackground(){
+  if(musicReady)return;
+  musicReady=true;
+  if(bg.available){
+    waitingForStart=true;
+    document.addEventListener('click',retryBackground,true);
+    document.addEventListener('keydown',retryBackground,true);
+    playSong(bg,true);
+  }
+  updatePlayer();
+}
+function backgroundUnavailable(){
+  if(current!==bg||(musicReady&&!waitingForStart))return;
+  stopStartup();
+  bg.available=false;
+  current=null;
+  updatePlayer();
+}
+function playSong(song,automatic=false){
+  if(!musicReady||!song?.available)return;
+  if(!automatic)stopStartup();
+  if(automatic&&session)return;
   if(session){session.resume=null;closeMic();micHint.textContent='The microphone is off while music plays.'}
-  if(current===song&&!audio.paused&&!audio.ended){audio.pause();return}
+  if(current===song&&!audio.paused&&!audio.ended){if(!automatic)audio.pause();return}
   if(current!==song||audio.error){
     current=song;audio.loop=song===bg;
     audio.src=localPath(song.file);
   }else if(audio.ended){audio.currentTime=0}
   audio.play().catch(error=>{
     if(error.name==='AbortError'||song!==current)return;
+    if(automatic){
+      if(error.name==='NotSupportedError')backgroundUnavailable();
+      else updatePlayer();
+      // If delayed playback was blocked, the next tap or the music button can start it.
+      return;
+    }
     if(error.name==='NotSupportedError'){song.available=false;current=null}
     updatePlayer();
     if(!modal.open)popup('musicError','Music paused','This track couldn’t play. You can continue reading.');
@@ -316,13 +378,15 @@ for(const song of songs){
 }
 $('#backToBG').onclick=()=>playSong(bg);
 sound.onclick=()=>playSong(current||(bg.available?bg:songs.find(s=>s.available)));
-audio.onplaying=audio.onpause=updatePlayer;
+audio.onplaying=()=>{stopStartup();updatePlayer()};
+audio.onpause=updatePlayer;
+audio.addEventListener('error',backgroundUnavailable);
 audio.onended=()=>{
   const ready=songs.filter(s=>s.available);
   if(ready.includes(current))playSong(ready[(ready.indexOf(current)+1)%ready.length]);
 };
 updatePlayer();
-Promise.all([bg,...songs].map(async song=>{
+Promise.all(songs.map(async song=>{
   song.available=await packaged(song);
   if(song.available)updatePlayer();
 })).then(()=>{checking=false;updatePlayer()});
@@ -330,7 +394,7 @@ Promise.all([bg,...songs].map(async song=>{
 
 // Candle. Estimate sustained broadband breath locally. No MediaRecorder or network requests.
 const mic=$('#mic'),micHint=$('#micStatus'),manual=$('#manual');
-let candleOut=false,session=null;
+let candleOut=false;
 function closeMic(){
   const s=session;session=null;
   if(s){
