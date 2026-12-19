@@ -28,7 +28,6 @@ const icon=(name)=>Garden.svg('0 0 24 24',`<g fill="none" stroke="currentColor" 
   pause:'<path d="M8 5V19M16 5V19" stroke-width="3.5"/>',
   note:'<path d="M9 17V5L20 2.5V15M9 8L20 5.5"/><ellipse cx="6" cy="18" rx="3.1" ry="2.5" fill="currentColor"/><ellipse cx="17" cy="15.7" rx="3.1" ry="2.5" fill="currentColor"/>',
   cross:'<path d="M5 5L19 19M5 19L19 5"/>',
-  add:'<path d="M5 12H19M12 5V19"/>'
 })[name]}</g>`);
 Garden.decorate();
 Garden.startBreeze();
@@ -44,7 +43,7 @@ document.title=config.judulKunci+' · '+config.tanggal;
 let pin='',busy=false;
 const showPin=()=>{
   $$('#pin i').forEach((dot,i)=>dot.classList.toggle('filled',i<pin.length));
-  $('#pin').setAttribute('aria-label',pin.length+' dari 6 digit');
+  $('#pin').setAttribute('aria-label',pin.length+' of 6 digits');
 };
 function promptCode(msg,error=false){
   $('#prompt').textContent=msg;$('#prompt').classList.toggle('error',error);
@@ -54,7 +53,7 @@ function check(){
   if(pin.length<6){promptCode('Enter all six digits',true);return}
   busy=true;
   if(pin!==config.kode){
-    promptCode('Try again, one more time',true);
+    promptCode('That’s not quite it. Try again.',true);
     if(!reduced.matches && $('#pin').animate)$('#pin').animate([0,-9,8,-5,4,0].map(v=>({transform:'translateX('+v+'px)'})),{duration:360});
     setTimeout(()=>{pin='';showPin();busy=false},430);return;
   }
@@ -154,7 +153,7 @@ $('.flap').innerHTML=Garden.crest;
 const opened=new Set();
 const garden=$('#bouquet');
 garden.innerHTML=Art.bouquet();
-const updatePetals=()=>$('#petalCount').textContent=opened.size===5?'Semua bunga sudah kamu buka ♡':opened.size+' dari 5 bunga dibuka';
+const updatePetals=()=>$('#petalCount').textContent=opened.size===5?'You’ve opened every flower ♡':opened.size+' of 5 flowers opened';
 updatePetals();
 Art.blooms.forEach(([x,y,w,type,rot],i)=>{
   const flower=element('button',null,'flower');
@@ -163,7 +162,7 @@ Art.blooms.forEach(([x,y,w,type,rot],i)=>{
   const stamp=Garden.svg('-64 -64 128 128',Garden.use(type));
   flower.innerHTML=stamp;
   flower.style.cssText=`left:${x/390*100}%;top:${y/468*100}%;width:${w/390*100}%;--r:${rot}deg`;
-  flower.setAttribute('aria-label','Bunga '+(i+1)+', '+note.judul);
+  flower.setAttribute('aria-label','Flower '+(i+1)+', '+note.judul);
   flower.onclick=()=>{
     opened.add(i);flower.classList.add('seen');updatePetals();
     popup('wish',note.judul,note.pesan,stamp);
@@ -176,13 +175,45 @@ letter.paragraf.forEach(p=>$('#paragraphs').append(element('p',p)));
 $('#closing').textContent=letter.penutup;
 $('#sign').textContent=letter.tandaTangan;
 $('#sign').append(element('span',config.pengirim));
+
+// The extra letter is never opened by scrolling, finishing the gift or replaying it.
+const secretButton=$('#secretButton');
+const secretText=letter.secretMessage?.trim();
+$('#secretInvitation').hidden=!secretText;
+secretButton.onclick=()=>{
+  if(!secretText||modal.open)return;
+  popup('secret','A Secret Message',null,null);
+  const sheet=element('article',null,'secretBody');
+  sheet.setAttribute('aria-label','A personal message from '+config.pengirim);
+  sheet.tabIndex=0;
+  const parts=secretText.split(/\r?\n\s*\r?\n/);
+  parts.forEach((part,i)=>{
+    const cls=i===0?'dear':i===parts.length-1?'signature':i===1?'preface':'';
+    sheet.append(element('p',part,cls));
+  });
+  const mark=element('div',null,'secretMark');
+  mark.innerHTML=icon('heart');
+  sheet.append(mark);
+  content.append(sheet);
+  modal.scrollTop=0;sheet.scrollTop=0;
+};
+modal.addEventListener('close',()=>{
+  if(modal.classList.contains('secret')&&!modal.open){
+    secretButton.focus({preventScroll:true});
+    // Clear the private text from the displayed document after the closing fade.
+    setTimeout(()=>{
+      if(!modal.open&&modal.classList.contains('secret'))content.replaceChildren();
+    },260);
+  }
+});
+
 config.foto.forEach((photo,i)=>{
   const print=element('button',null,'print');
   const image=element('img');image.alt=photo.alt||photo.keterangan;
   image.onerror=()=>{image.onerror=null;image.src='assets/senja.svg'};
   image.src=photo.gambar;
   print.append(image,element('span',photo.keterangan));
-  print.setAttribute('aria-label','Perbesar foto '+(i+1));
+  print.setAttribute('aria-label','Enlarge photo '+(i+1));
   print.onclick=()=>{
     popup('photo',photo.keterangan,null,null);
     const large=element('img');large.src=image.src;large.alt=image.alt;
@@ -194,77 +225,108 @@ $('#cakeArt').innerHTML=Art.cake();
 $('#jar').innerHTML=Art.jar();
 $('#record div').innerHTML=Garden.crest;
 
-// Use one audio element so the background and playlist never overlap.
-const audio=$('#audio'),sound=$('#sound'),filePick=$('#pickSong'),songs=config.playlist.map(s=>({...s}));
-const bg={judul:'Musik latar',file:config.musikLatar};
-let current=null,localTarget=null;
-function pickFor(track){
-  localTarget=track;filePick.value='';filePick.click();
+// One shared player for the files packaged in media/. No recipient uploads.
+const audio=$('#audio'),sound=$('#sound');
+const songs=config.playlist.map(s=>({...s,available:false}));
+const bg={judul:'Background music',file:config.musikLatar,available:false};
+let current=null,checking=true;
+
+function localPath(file){
+  if(!file)return '';
+  try{
+    const url=new URL(file,document.baseURI);
+    if(!url.href.startsWith(new URL('./',document.baseURI).href))return '';
+    return url.href;
+  }catch{return ''}
+}
+async function packaged(song){
+  const path=localPath(song.file);
+  if(!path)return false;
+  if(location.protocol!=='file:'){
+    // Resolve relative to the site directory, including GitHub Pages project paths.
+    try{
+      const res=await fetch(path,{method:'HEAD',cache:'no-cache'});
+      if(res.ok)return !/text\/html/i.test(res.headers.get('content-type')||'')&&res.headers.get('content-length')!=='0';
+      if(res.status===404||res.status===410)return false;
+    }catch{}
+  }
+  // Local previews and servers without HEAD support.
+  return new Promise(resolve=>{
+    const probe=new Audio();
+    const finish=ok=>{
+      clearTimeout(timer);
+      probe.onloadedmetadata=probe.onerror=null;
+      probe.removeAttribute('src');
+      probe.load();
+      resolve(ok);
+    };
+    const timer=setTimeout(()=>finish(false),8000);
+    probe.preload='metadata';
+    probe.onloadedmetadata=()=>finish(true);
+    probe.onerror=()=>finish(false);
+    probe.src=path;
+  });
 }
 function updatePlayer(){
-  const playing=!audio.paused;
-  $('#backToBG').hidden=!bg.file||current===bg;
-  const label=playing?'Jeda musik':current||bg.file||songs.some(s=>s.file)?'Putar musik':'Pilih musik latar';
+  const playing=!audio.paused&&!audio.ended;
+  const hasSongs=songs.some(s=>s.available);
+  const ready=hasSongs||bg.available;
+  sound.hidden=!ready;
+  $('#backToBG').hidden=!bg.available||current===bg;
+  const label=playing?'Pause music':current?'Resume music':bg.available?'Play background music':'Play music';
   sound.classList.toggle('on',playing);
   sound.innerHTML=icon(playing?'pause':'note');
   sound.title=label;sound.setAttribute('aria-label',label);
   $('#record').classList.toggle('playing',playing);
   for(const song of songs){
     const active=playing&&song===current;
+    song.row.hidden=hasSongs&&!song.available;
+    song.row.disabled=!song.available;
     song.row.classList.toggle('active',active);
-    song.row.querySelector('.round').innerHTML=icon(!song.file?'add':active?'pause':'play');
-    song.row.querySelector('small').textContent=song.file?song.artis||'Siap diputar':'Pilih audio dari perangkat';
+    song.row.setAttribute('aria-label',(song.available?(active?'Pause ':'Play '):'')+song.judul);
+    song.row.querySelector('.round').innerHTML=icon(!song.available?'heart':active?'pause':'play');
   }
-  $('#musicStatus').textContent=current?(playing?'Sedang diputar · ':'Dijeda · ')+current.judul:
-    songs.some(s=>s.file)?'Ketuk lagu yang ingin kamu dengar.':'Pilih lagu untuk menemani momen ini. Audio tetap di perangkatmu.';
+  $('#musicStatus').textContent=current? (playing?'Now playing · ':'Paused · ')+current.judul :
+    hasSongs?'Tap a song to play it.':bg.available?'Tap the music note to listen.':checking?'':'Music isn’t available yet.';
 }
 function playSong(song){
-  if(session){session.resume=null;closeMic();micHint.textContent='Mikrofon dimatikan saat membuka musik.'}
-  if(!song.file){pickFor(song);return}
-  if(current===song&&!audio.paused){audio.pause();return}
+  if(!song?.available)return;
+  if(session){session.resume=null;closeMic();micHint.textContent='The microphone is off while music plays.'}
+  if(current===song&&!audio.paused&&!audio.ended){audio.pause();return}
   if(current!==song||audio.error){
-    current=song;
-    audio.src=song.file;audio.loop=song===bg;
-  }
+    current=song;audio.loop=song===bg;
+    audio.src=localPath(song.file);
+  }else if(audio.ended){audio.currentTime=0}
   audio.play().catch(error=>{
-    if(error.name==='AbortError')return;
+    if(error.name==='AbortError'||song!==current)return;
+    if(error.name==='NotSupportedError'){song.available=false;current=null}
     updatePlayer();
-    popup('musicError','Musik belum bisa diputar','Coba pilih file audio lain dari perangkatmu.');
-    modalButton('Pilih audio',()=>{modal.close();pickFor(song)});
+    if(!modal.open)popup('musicError','Music paused','This track couldn’t play. You can continue reading.');
   });
 }
-filePick.onchange=()=>{
-  const f=filePick.files[0];if(!f||!localTarget)return;
-  if(localTarget.file.startsWith('blob:'))URL.revokeObjectURL(localTarget.file);
-  localTarget.file=URL.createObjectURL(f);localTarget.judul=f.name.replace(/\.[^.]+$/,'');
-  localTarget.artis='Dari perangkat ini';
-  if(localTarget.row)localTarget.row.querySelector('.name').textContent=localTarget.judul;
-  if(current===localTarget){audio.pause();current=null}
-  playSong(localTarget);updatePlayer();
-};
 for(const song of songs){
   const row=element('button',null,'track');
   const copy=element('span');
-  copy.append(element('span',song.judul,'name'),element('small'));
+  copy.append(element('span',song.judul,'name'));
+  if(song.artis)copy.append(element('small',song.artis));
   row.append(copy,element('span',null,'round'));
   song.row=row;
-  row.onclick=()=>playSong(song);$('#songs').append(row);
+  row.onclick=()=>playSong(song);
+  $('#songs').append(row);
 }
 $('#backToBG').onclick=()=>playSong(bg);
-sound.onclick=()=>{
-  if(session){session.resume=null;closeMic();micHint.textContent='Mikrofon dimatikan saat membuka musik.'}
-  if(current||bg.file||songs.some(s=>s.file))playSong(current||(bg.file?bg:songs.find(s=>s.file)));
-  else{
-    popup('choose','Musik latar','Pilih lagu dari perangkatmu untuk menemani hadiah ini. Lagu hanya diputar selama halaman ini terbuka.');
-    modalButton('Pilih lagu',()=>{modal.close();pickFor(bg)});
-  }
-};
+sound.onclick=()=>playSong(current||(bg.available?bg:songs.find(s=>s.available)));
 audio.onplaying=audio.onpause=updatePlayer;
 audio.onended=()=>{
-  const ready=songs.filter(s=>s.file);
+  const ready=songs.filter(s=>s.available);
   if(ready.includes(current))playSong(ready[(ready.indexOf(current)+1)%ready.length]);
 };
 updatePlayer();
+Promise.all([bg,...songs].map(async song=>{
+  song.available=await packaged(song);
+  if(song.available)updatePlayer();
+})).then(()=>{checking=false;updatePlayer()});
+
 
 // Candle. Estimate sustained broadband breath locally. No MediaRecorder or network requests.
 const mic=$('#mic'),micHint=$('#micStatus'),manual=$('#manual');
@@ -278,7 +340,7 @@ function closeMic(){
     if(s.resume&&current===s.resume)audio.play().catch(()=>{});
   }
   $('#meter').hidden=true;
-  mic.disabled=false;mic.textContent='Nyalakan mikrofon';
+  mic.disabled=false;mic.textContent='Turn on the microphone';
 }
 function micFallback(msg){
   if(candleOut)return;
@@ -288,7 +350,7 @@ function blowOut(){
   if(candleOut)return;
   candleOut=true;closeMic();
   $('#cakeArt').classList.add('out');manual.hidden=mic.hidden=true;
-  micHint.textContent='Lilinnya padam. Semoga harapanmu terkabul ♡';
+  micHint.textContent='The candle is out. May your wish come true ♡';
   $('#reasons').hidden=false;
   reveals.refresh();
   $('#motion').hidden=typeof window.DeviceMotionEvent==='undefined';
@@ -307,11 +369,11 @@ function listen(s){
   const waveform=new Float32Array(analyser.fftSize);
   const spectrum=new Uint8Array(analyser.frequencyBinCount);
   let start=performance.now(),last=start,hold=0,base=.004,frames=0;
-  mic.disabled=false;mic.textContent='Matikan mikrofon';
-  $('#meter').hidden=false;micHint.textContent='Tunggu sebentar, sedang menyesuaikan suara sekitar…';
+  mic.disabled=false;mic.textContent='Turn off the microphone';
+  $('#meter').hidden=false;micHint.textContent='One moment while the microphone adjusts…';
   function measure(now){
     if(session!==s||candleOut)return;
-    if(!near('#cake')||document.hidden){closeMic();micHint.textContent='Mikrofon dimatikan. Ketuk untuk memulai lagi.';return}
+    if(!near('#cake')||document.hidden){closeMic();micHint.textContent='The microphone is off. Tap to start again.';return}
     const dt=Math.min(80,now-last);last=now;
     analyser.getFloatTimeDomainData(waveform);
     let sum=0;for(const v of waveform)sum+=v*v;
@@ -319,7 +381,7 @@ function listen(s){
     if(now-start<950){
       base+=(Math.min(rms,.04)-base)/++frames;
     }else{
-      if(!s.ready){micHint.textContent='Sekarang tiup perlahan ke mikrofon selama satu detik.';s.ready=true}
+      if(!s.ready){micHint.textContent='Now blow gently into the microphone for one second.';s.ready=true}
       analyser.getByteFrequencyData(spectrum);
       let bass=0,air=0;
       const bin=ctx.sampleRate/analyser.fftSize;
@@ -337,20 +399,20 @@ function listen(s){
     s.frame=requestAnimationFrame(measure);
   }
   s.frame=requestAnimationFrame(measure);
-  s.expiry=setTimeout(()=>{if(session===s)micFallback('Mikrofon sudah dimatikan. Coba lagi atau sentuh tombol di bawah.')},30000);
+  s.expiry=setTimeout(()=>{if(session===s)micFallback('The microphone is off. Try again or tap the button below.')},30000);
 }
 mic.onclick=async()=>{
   if(session){
-    closeMic();micHint.textContent='Mikrofon dimatikan. Ketuk untuk memulai lagi.';return;
+    closeMic();micHint.textContent='The microphone is off. Tap to start again.';return;
   }
   const AC=window.AudioContext||window.webkitAudioContext;
   if(!isSecureContext||!navigator.mediaDevices?.getUserMedia||!AC){
-    micFallback('Mikrofon tidak tersedia. Buka lewat HTTPS atau gunakan sentuhan.');return;
+    micFallback('The microphone is unavailable. Open the site over HTTPS or use the button below.');return;
   }
   const s=session={resume:audio.paused?null:current};
   if(s.resume)audio.pause();
-  mic.textContent='Batalkan';manual.hidden=true;
-  micHint.textContent='Izinkan mikrofon agar lilin bisa ditiup.';
+  mic.textContent='Cancel';manual.hidden=true;
+  micHint.textContent='Allow microphone access to blow out the candle.';
   try {
     s.ctx=new AC();
     const ready=s.ctx.resume();
@@ -358,18 +420,18 @@ mic.onclick=async()=>{
     const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});
     if(session!==s){stream.getTracks().forEach(t=>t.stop());return}
     s.stream=stream;
-    s.expiry=setTimeout(()=>{if(session===s)micFallback('Sensor suara belum siap. Coba lagi atau gunakan sentuhan.')},5000);
+    s.expiry=setTimeout(()=>{if(session===s)micFallback('The microphone isn’t ready. Try again or use the button below.')},5000);
     await ready;clearTimeout(s.expiry);
     if(session!==s)return;
-    stream.getAudioTracks()[0].onended=()=>{if(session===s)micFallback('Mikrofon terputus. Coba lagi atau gunakan sentuhan.')};
+    stream.getAudioTracks()[0].onended=()=>{if(session===s)micFallback('The microphone disconnected. Try again or use the button below.')};
     listen(s);
   }catch(error){
-    if(session===s)micFallback(error.name==='NotAllowedError'?'Izin mikrofon belum diberikan. Coba izinkan di browser atau gunakan sentuhan.':'Mikrofon tidak tersedia. Coba lagi atau gunakan sentuhan.');
+    if(session===s)micFallback(error.name==='NotAllowedError'?'Allow microphone access in your browser or use the button below.':'The microphone is unavailable. Try again or use the button below.');
   }
 };
 manual.onclick=blowOut;
 function pauseForPrivacy(){
-  if(session){closeMic();micHint.textContent='Mikrofon dimatikan. Ketuk untuk memulai lagi.'}
+  if(session){closeMic();micHint.textContent='The microphone is off. Tap to start again.'}
   if(moving)stopMotion();
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseForPrivacy()});
@@ -395,10 +457,10 @@ function takeNote(){
     shaking=false;$('#jar').classList.remove('wiggle');
     if(modal.open)return;
     const reason=nextReason();seen=Math.min(config.alasan.length,seen+1);
-    popup('reason','Terima kasih…',reason);
-    modalButton('Ambil satu lagi',()=>{modal.close();takeNote()});
-    $('#reasonCount').textContent=seen+' dari '+config.alasan.length+' pesan terbaca';
-    $('#jarHelp').textContent='Ambil pesan lain atau gulir ke bawah untuk penutup.';
+    popup('reason','Thank you…',reason);
+    modalButton('Draw another note',()=>{modal.close();takeNote()});
+    $('#reasonCount').textContent=seen+' of '+config.alasan.length+' notes read';
+    $('#jarHelp').textContent='Draw another note or scroll down for one last wish.';
     end.hidden=false;
     reveals.refresh();
   },reduced.matches?50:650);
@@ -416,22 +478,22 @@ function onMotion(e){
 }
 function stopMotion(){
   window.removeEventListener('devicemotion',onMotion);
-  moving=false;lastAcceleration=null;motion.textContent='Aktifkan goyangan HP';
+  moving=false;lastAcceleration=null;motion.textContent='Enable shake detection';
 }
 motion.onclick=async()=>{
-  if(moving){stopMotion();$('#jarHelp').textContent='Ketuk stoples untuk mengambil satu pesan.';return}
+  if(moving){stopMotion();$('#jarHelp').textContent='Tap the jar to draw a note.';return}
   try{
     if(typeof DeviceMotionEvent.requestPermission==='function'&&await DeviceMotionEvent.requestPermission()!=='granted')throw Error();
-    moving=true;motion.textContent='Matikan goyangan HP';
-    $('#jarHelp').textContent='Goyangkan HP pelan atau ketuk stoplesnya.';
+    moving=true;motion.textContent='Disable shake detection';
+    $('#jarHelp').textContent='Gently shake your phone or tap the jar.';
     window.addEventListener('devicemotion',onMotion);
-  }catch{$('#jarHelp').textContent='Sensor tidak tersedia. Ketuk stoples untuk mengambil pesan.'}
+  }catch{$('#jarHelp').textContent='Motion detection is unavailable. Tap the jar to draw a note.'}
 };
 function finalWish(){
   finished=true;stopMotion();
   popup('final','Happy Birthday!',config.akhir);
   content.append(element('p',config.pengirim,'salutation'));
-  modalButton('Lihat dari awal',()=>{modal.close();jump('#birthday')});
+  modalButton('Read from the beginning',()=>{modal.close();jump('#birthday')});
 }
 $('#again').onclick=finalWish;
 function progress(){
@@ -439,7 +501,7 @@ function progress(){
   const total=Math.max(1,document.documentElement.scrollHeight-innerHeight);
   reveals.queue();
   document.body.classList.toggle('down',scrollY>innerHeight*.42);
-  if(session&&!near('#cake')){closeMic();micHint.textContent='Mikrofon dimatikan. Ketuk untuk memulai lagi.'}
+  if(session&&!near('#cake')){closeMic();micHint.textContent='The microphone is off. Tap to start again.'}
   $('.progress').style.transform='scaleX('+Math.min(1,Math.max(0,scrollY/total))+')';
   const atEnd=!end.hidden&&!finished&&!modal.open&&scrollY>=total-12;
   if(!atEnd){clearTimeout(finalTimer);finalTimer=0}
@@ -462,7 +524,7 @@ function makeReveals(){
   const story=$('#story');
   const parts=$$(`
     #birthday > :not(.crest),#story section > h2,#story section > .hint,
-    #bouquet,#petalCount,.paper,#letterDate,#greeting,#paragraphs p,#closing,#sign,
+    #bouquet,#petalCount,.paper,#letterDate,#greeting,#paragraphs p,#closing,#sign,#secretInvitation,
     .print,#record,.track,#backToBG,#cakeArt,#mic,#manual,
     #jar,#motion,#reasonCount,#end > *
   `).map(node=>{

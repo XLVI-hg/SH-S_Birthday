@@ -365,3 +365,29 @@ dialog.photo{border-radius:3px;width:min(90vw,540px)}
 .soft-motion dialog[open]{animation:arrive .42s ease both}
 .soft-motion #fire{animation:none}
 .soft-motion #drift{opacity:.94}
+
+/* A separate invitation, after the signature on the birthday letter. */
+#secretInvitation{margin:28px auto 0;text-align:center}
+#secretInvitation::before{content:"";display:block;height:1px;margin:0 auto 23px;width:81%;background:linear-gradient(90deg,transparent,#ca939d,transparent)}
+#secretButton{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 21px;min-height:49px;max-width:100%;border-radius:30px;color:#fff3ec;background:linear-gradient(130deg,#8a3c5c,#561d36);border:1px solid #752541;box-shadow:0 6px 14px #46112d24,inset 0 1px 1px #ffc8cd45;font-size:.95rem;line-height:1.32;transition:transform .22s,box-shadow .3s}
+#secretButton svg{flex:0 0 23px;width:23px}
+#secretButton:focus-visible,#modal.secret button:focus-visible{outline-color:#8d3153}
+#secretButton:hover{box-shadow:0 7px 19px #68163635}
+#secretButton:active{transform:scale(.97)}
+#secretHint{color:#855066;margin:10px 0 0;font:italic 1.15rem/1.4 var(--serif)}
+dialog.secret{width:min(calc(100vw - 28px),560px);max-height:90vh;max-height:90dvh;border-radius:19px;overflow:hidden;background:linear-gradient(115deg,#fffaf2,#fff1f0 85%);border:1px solid #ffdedc}
+.secret #content{padding:0}
+.secret #modalTitle{display:flex;justify-content:center;align-items:center;min-height:66px;padding:11px 48px;border-bottom:1px solid #e9c6c9;color:#67213d;font:italic clamp(1.52rem,6.5vw,1.95rem)/1.06 var(--serif);letter-spacing:-.02em;background:#ffeae9ad}
+.secret #dismiss{width:42px;height:42px;top:11px;right:7px;box-shadow:none;background:transparent}
+.secret #dismiss:hover{background:#f0c7ce8c}
+.secretBody{height:min(74vh,694px);height:min(calc(88dvh - 68px),694px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#cf919e transparent;padding:clamp(22px,6.5vw,38px) clamp(22px,6.8vw,40px) 34px;text-align:left;overflow-wrap:anywhere}
+.secretBody:focus-visible{outline:2px solid #b3527266;outline-offset:-4px}
+.secret #content .secretBody p{font:400 1rem/1.8 DM,system-ui,sans-serif;color:#51283a;margin:1.12em 0 0;text-wrap:pretty;white-space:pre-line}
+.secret #content .secretBody .dear{font:2.28rem/1.12 var(--serif);color:#702441;letter-spacing:-.02em;margin-top:0}
+.secret #content .secretBody .preface{font:italic 1.33rem/1.4 var(--serif);color:#782b49;margin-top:.7em;padding-bottom:20px;border-bottom:1px solid #e5bcc0a6}
+.secret #content .secretBody .signature{font:2.65rem/1.25 Hand,cursive;text-align:right;color:#943656;margin-top:.52em}
+.secretMark{width:14px;color:#c6758c;margin:24px auto 0}
+.track:disabled .round{background:transparent;box-shadow:none;border:0;color:#efa9c0}
+.track:disabled .round svg{width:15px}
+.track small:empty{display:none}
+@media(max-width:360px){#secretButton{padding:12px 15px;font-size:.91rem;gap:8px}.secret #modalTitle{padding-inline:38px}.secretBody{padding-inline:20px}}

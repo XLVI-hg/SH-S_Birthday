@@ -1,19 +1,19 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#361022">
-  <title>For You, My Love · 23 December</title>
-  <meta name="description" content="Ada sebuah surat kecil untukmu.">
+  <title>For You, Syence · 23rd December</title>
+  <meta name="description" content="A little birthday letter for Syence.">
   <meta name="robots" content="noindex,nofollow">
   <link rel="icon" href="assets/heart.svg">
   <link rel="preload" href="fonts/CormorantGaramond_400Regular.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="style.css?v=4">
-  <script defer src="personal.js?v=4"></script>
-  <script defer src="garden.js?v=4"></script>
-  <script defer src="art.js?v=4"></script>
-  <script defer src="app.js?v=4"></script>
+  <link rel="stylesheet" href="style.css?v=5">
+  <script defer src="personal.js?v=5"></script>
+  <script defer src="garden.js?v=5"></script>
+  <script defer src="art.js?v=5"></script>
+  <script defer src="app.js?v=5"></script>
 </head>
 <body>
   <div id="sky" aria-hidden="true">
@@ -22,28 +22,27 @@
     <div class="bough bough-top"></div><div class="bough bough-bottom"></div>
   </div>
   <div id="drift" aria-hidden="true"></div>
-  <button type="button" id="motionChoice" hidden>Aktifkan animasi</button>
-  <button type="button" class="round" id="sound" aria-label="Pilih musik latar" title="Pilih musik latar"></button>
-  <input id="pickSong" type="file" accept="audio/*" hidden>
+  <button type="button" id="motionChoice" hidden>Enable full motion</button>
+  <button type="button" class="round" id="sound" hidden aria-label="Play background music" title="Play background music"></button>
   <audio id="audio" preload="none"></audio>
   <main>
     <section id="lock" class="stage" aria-labelledby="gateHeading">
       <div class="glass">
         <div class="crest" aria-hidden="true"></div>
-        <h1 id="gateHeading" lang="en">For You, <em>My Love</em></h1>
+        <h1 id="gateHeading" lang="en">For You, <em>Syence</em></h1>
         <p id="prompt" role="status" lang="en">Enter our secret code</p>
-        <div id="pin" aria-label="0 dari 6 digit" role="img"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <div id="keys" role="group" aria-label="Papan angka">
+        <div id="pin" aria-label="0 of 6 digits" role="img"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div id="keys" role="group" aria-label="Number pad">
           <button>1</button><button>2</button><button>3</button>
           <button>4</button><button>5</button><button>6</button>
           <button>7</button><button>8</button><button>9</button>
-          <button id="erase" aria-label="Hapus satu digit"></button><button>0</button><button id="submit" aria-label="Buka hadiah"></button>
+          <button id="erase" aria-label="Delete one digit"></button><button>0</button><button id="submit" aria-label="Open your gift"></button>
         </div>
         <div class="byline" lang="en">Made with love <span class="heart"></span></div>
       </div>
     </section>
-    <section id="mail" class="stage" hidden aria-label="Surat tertutup">
-      <button id="open" aria-label="Ketuk untuk membuka surat">
+    <section id="mail" class="stage" hidden aria-label="A sealed letter">
+      <button id="open" aria-label="Tap to open the letter">
         <span class="envelope">
           <span class="env-back"></span>
           <span class="note"><span class="crest"></span><span>Just for you</span></span>
@@ -63,11 +62,11 @@
         <h1 tabindex="-1" lang="en">Happy<br><em>Birthday</em><br><span id="recipient"></span></h1>
         <div class="ornament"></div>
         <p id="date" lang="en"></p><p class="kicker" lang="en">The most special day</p>
-        <button id="scroll" aria-label="Lihat buket"><span lang="en">Scroll to explore</span><i></i></button>
+        <button id="scroll" aria-label="Explore the bouquet"><span lang="en">Scroll to explore</span><i></i></button>
       </header>
       <section class="page" id="flowers">
         <h2 lang="en">A Special<br><em>Digital Bouquet</em></h2>
-        <p class="hint">Ketuk tiap bunga untuk membaca doanya.</p>
+        <p class="hint">Tap each flower to read a birthday wish.</p>
         <div id="bouquet"></div>
         <div id="petalCount" aria-live="polite"></div>
       </section>
@@ -80,46 +79,57 @@
           <div id="paragraphs"></div>
           <p id="closing"></p>
           <p id="sign"></p>
+          <div id="secretInvitation">
+            <button type="button" id="secretButton" aria-haspopup="dialog" aria-controls="modal" aria-describedby="secretHint">
+              <svg aria-hidden="true" viewBox="0 0 28 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round">
+                <rect x="1.5" y="3" width="25" height="18" rx="3"/>
+                <path d="M2 5l12 9L26 5M2 20l9-8m15 8-9-8"/>
+                <path d="M14 17c-9-5.5-3.3-10.3 0-6.7 3.3-3.6 9 1.2 0 6.7Z" fill="#ffc4cc" stroke="#68243f"/>
+              </svg>
+              <span>Open a Secret Message</span>
+            </button>
+            <p id="secretHint">Only if you feel ready.</p>
+          </div>
         </div>
       </section>
       <section class="page" id="photos">
         <h2 lang="en">Our Photo<br><em>Memories</em></h2>
-        <p class="hint">Ketuk foto untuk melihat lebih dekat.</p>
+        <p class="hint">Tap a photo for a closer look.</p>
         <div id="prints"></div>
       </section>
       <section class="page" id="music">
         <h2 lang="en">A Special <em>Playlist</em></h2>
         <div id="record" aria-hidden="true"><div></div></div>
         <div id="songs"></div>
-        <button class="link" id="backToBG" hidden>Putar musik latar</button>
+        <button class="link" id="backToBG" hidden>Play background music</button>
         <p class="hint" id="musicStatus" aria-live="polite"></p>
       </section>
       <section class="page" id="cake">
         <h2 lang="en">Make <em>a Wish</em></h2>
-        <p class="hint">Pejamkan mata sebentar. Berdoalah, ucapkan harapanmu, lalu tiup lilinnya.</p>
+        <p class="hint">Close your eyes for a moment. Say a little prayer, make a wish, and blow out the candle.</p>
         <div id="cakeArt"></div>
         <div id="meter" hidden aria-hidden="true"><i></i></div>
-        <button id="mic" class="pill">Nyalakan mikrofon</button>
-        <p id="micStatus" class="hint" role="status">Suara hanya diukur di perangkatmu, tanpa direkam atau dikirim.</p>
-        <button id="manual" class="link" hidden>Padamkan dengan sentuhan</button>
+        <button id="mic" class="pill">Turn on the microphone</button>
+        <p id="micStatus" class="hint" role="status">Your device checks the sound level. Nothing is recorded or sent.</p>
+        <button id="manual" class="link" hidden>Tap to blow out the candle</button>
       </section>
       <section class="page" id="reasons" hidden>
         <h2 lang="en">Shake <em>the Jar</em></h2>
         <p class="hint" lang="en">Reasons I’m grateful to know you</p>
-        <button id="jar" aria-label="Kocok stoples dan ambil satu pesan"></button>
-        <p class="hint" id="jarHelp">Ketuk stoples untuk mengambil satu pesan.</p>
-        <button id="motion" class="link" hidden>Aktifkan goyangan HP</button>
+        <button id="jar" aria-label="Shake the jar to draw a note"></button>
+        <p class="hint" id="jarHelp">Tap the jar to draw a note.</p>
+        <button id="motion" class="link" hidden>Enable shake detection</button>
         <p id="reasonCount" aria-live="polite"></p>
       </section>
       <footer id="end" hidden>
         <div class="ornament"></div>
-        <button class="link" id="again">Buka ucapan terakhir</button>
+        <button class="link" id="again">Read the final wish</button>
       </footer>
     </article>
   </main>
   <dialog id="modal" aria-labelledby="modalTitle">
     <div id="content"></div>
-    <button id="dismiss" class="round" aria-label="Tutup"></button>
+    <button id="dismiss" class="round" aria-label="Close"></button>
   </dialog>
-  <noscript>Aktifkan JavaScript untuk membuka hadiah ini.</noscript>
+  <noscript>Please enable JavaScript to open your gift.</noscript>
 </body></html>

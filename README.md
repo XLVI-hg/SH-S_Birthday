@@ -1,72 +1,58 @@
-# For You, My Love 🌸
+# For You, Syence • 23 December
 
-Hadiah ulang tahun untuk 23 Desember. Situs statis berorientasi potret, bisa dijalankan tanpa npm atau proses build. Semua font dan ilustrasi sudah disertakan.
+This portrait birthday site uses HTML, CSS, JavaScript and original SVG illustrations. No build or package installation is required. The main experience is in English.
 
-## Mulai di sini
+## Add music before sharing
 
-1. Ekstrak ZIP, lalu buka folder `december-bloom` di VS Code.
-2. Buka `personal.js`. Ganti `nama`, `pengirim` dan `judulKunci`. Jika `nama` masih berisi "You", halaman utama menampilkan "Happy Birthday to You". Bila diganti, namanya tampil di baris ketiga.
-3. Sesuaikan isi `surat`, kelima ucapan dalam `buket`, daftar `alasan`, dan kalimat `akhir`. Pertahankan lima entri buket. Isi minimal satu alasan.
-4. Simpan foto dan audio yang boleh kamu bagikan di folder `media`. Sebaiknya pakai nama berkas sederhana dengan huruf kecil dan tanpa spasi.
-5. Buka `index.html` untuk pratinjau cepat. Kode awalnya **231203**. Setelah enam digit benar, ketuk amplop. Coba situs di browser HP melalui HTTPS untuk menguji mikrofon dan sensor gerak.
+Put your own audio in the existing `media` directory, next to `index.html`. Use the following exact filenames, including lowercase letters and hyphens.
 
-Bila ingin pratinjau lokal dengan server, buka terminal di folder ini lalu jalankan `python -m http.server 8000`. Kunjungi [localhost](http://localhost:8000) di komputer yang sama. Bisa juga lewat Live Server di VS Code.
+| File | Purpose |
+| --- | --- |
+| `media/background.mp3` | Looping background music |
+| `media/track-1.mp3` | To start your day |
+| `media/track-2.mp3` | On the way home |
+| `media/track-3.mp3` | Before you fall asleep |
 
-**Animasi.** Saat kamu menggulir, tiap bagian memudar masuk secara bertahap. Jika HP mengaktifkan pengurangan gerakan, efek tetap ada dengan gerakan lebih sedikit. Ketuk **Aktifkan animasi** di sebelah tombol nada untuk mengembalikan gerakan penuh.
+Add only the files you plan to use. To use a different filename, update the matching `musikLatar` or `playlist[].file` value in `personal.js`. Keep paths relative to the project directory. Use audio you have permission to share. The ZIP includes no recordings.
 
-## Mengganti isi
+The site detects available files. The recipient taps the music note or a playlist title. There is no upload dialog. Background music repeats until paused or switched, and playlist songs advance in order. Audio pauses while the microphone is active. If no files are available, the player stays hidden and the playlist displays the song titles without playback controls.
 
-Semua teks khusus ada di `personal.js`. Simpan sebagai UTF-8 dan perhatikan tanda petik serta koma. Untuk menggunakan tanda kutip di dalam teks, gunakan tanda kutip melengkung “seperti ini”.
+Include the MP3 files in the deployment. Adding files to an extracted ZIP does not change a previously deployed website. Reload the site after deploying the updated project.
 
-**Foto.** Tiga polaroid awal memakai ilustrasi sementara. Ganti nilai `gambar`, `alt`, dan `keterangan` pada tiap entri. Isi contoh untuk satu foto seperti berikut.
+## Review the letters
 
-```js
-{ gambar: "media/senja.jpg", alt: "Langit jingga di tepi laut", keterangan: "Sore favoritku." }
-```
+1. Open `index.html` or serve the folder locally with `python -m http.server 8000` and open [localhost](http://localhost:8000).
+2. Enter `231203`, tap the envelope, then scroll to **A Letter for You**.
+3. The birthday letter is always visible in that section. **Open a Secret Message** appears after the signature. The separate message opens only by choice and has its own scroll area. Close it with the top-right button or Escape. Reading it is optional.
+4. To edit the birthday letter, change the strings under `surat` in `personal.js`. The personal message is stored in `surat.secretMessage`. Keep the surrounding backticks and a blank line between paragraphs. Set the value to an empty string to remove the invitation.
 
-Foto kartu dipotong sesuai ukuran polaroid. Setelah diketuk, foto tampil utuh. Kamu bisa menambah entri.
+**Privacy.** Both letters, the code and the photos are stored in the static project. Anyone with access to the source can read them. The button and six-digit code are part of the presentation. Keep the repository private and use access-controlled hosting for private content. A public site exposes its deployed files. Do not publish the Git history if you want to remove earlier personal content.
 
-**Musik.** Isi `musikLatar` dengan `"media/latar.mp3"` dan masukkan berkas yang sesuai. Untuk setiap baris `playlist`, contohnya seperti ini.
+## Personalize the gift
 
-```js
-{ judul: "Judul lagu", artis: "Nama penyanyi", file: "media/lagu-1.mp3" }
-```
+- Keep the existing property names in `personal.js` so the site can read your settings. Save the file as UTF-8.
+- The five entries in `buket` correspond to the flowers at the top, left, right, front left and front right.
+- Replace the paths under `foto` with your own images. Each card has alternate text and a caption. Tap a picture to view the full frame.
+- `alasan` holds the notes in the jar. They appear in random order without repeating until the collection is exhausted. `akhir` is the final wish.
+- The floating petals and lighting run independently of scrolling. When the device requests reduced motion, tap **Enable full motion** to use full animation for this tab.
 
-Masukkan jalur ke berkas audio langsung. Tautan halaman Spotify atau YouTube tidak diputar oleh pemutar audio ini. Tidak ada rekaman musik bawaan. Musik latar berulang setelah tombol nada diketuk. Lagu dari playlist diputar bergiliran. Memilih audio dari perangkat hanya berlaku pada tab itu sampai dimuat ulang. Agar penerima dapat memutarnya juga, sertakan berkas di repo dan isi jalurnya.
+## Test on a phone
 
-**Kue dan stoples.** Tunggu sampai selesai berdoa sebelum mengetuk tombol mikrofon. Diam sebentar selama kalibrasi lalu tiup perlahan sekitar satu detik ke arah mikrofon. Situs mengukur intensitas dan rentang frekuensi secara lokal. Tidak ada perekaman, unggahan suara, atau pelacakan. Musik dijeda selama mikrofon aktif. Suara keras yang berkelanjutan juga bisa terdeteksi. Mikrofon berhenti saat lilin padam, setelah 30 detik mendengarkan, saat halaman disembunyikan, atau saat keluar dari area kue. Jika izin ditolak, sensor tidak tersedia, atau tiupan belum terdeteksi setelah beberapa saat, tombol sentuh cadangan akan muncul.
+Use an HTTPS address. At the cake, make a wish before starting the microphone. Allow microphone access, let the sound level settle, then blow gently for about one second. The browser analyzes sound locally. It does not record or upload it. If the sensor is unavailable, permission is denied or a breath cannot be detected, a touch alternative appears.
 
-Ketuk stoples atau nyalakan sensor gerak, lalu goyangkan HP pelan. Pesan diacak tanpa pengulangan hingga semua terbaca. Buka minimal satu pesan, tutup kartu, lalu gulir sampai bawah untuk melihat ucapan terakhir.
+Tap the jar or enable shake detection and gently shake the phone. Read at least one note, close it, then scroll to the bottom for the last birthday wish.
 
-## Simpan ke GitHub
+## GitHub
 
-ZIP berisi repo Git lokal pada cabang `main` tanpa tujuan remote. Jangan unggah folder tersembunyi `.git` secara manual. Kode enam digit adalah bagian dari kejutan dan terlihat di kode sumber. Siapa pun yang bisa mengakses situs statis juga bisa mengakses asetnya. Periksa isi foto, data lokasi foto, dan hak membagikan audio sebelum menerbitkan.
-
-**Lewat GitHub Desktop** buka menu **File → Add local repository**, pilih folder hasil ekstraksi, simpan perubahan dengan **Commit to main**, lalu pilih **Publish repository**. Biarkan opsi privat aktif selama menyiapkan hadiah.
-
-**Lewat terminal** setelah Git dan GitHub CLI tersedia, jalankan dari folder proyek. Lakukan commit setelah mengedit isi. Lewati perintah commit jika belum ada perubahan.
+This folder is a local Git repository with a `main` branch. Open the extracted folder with GitHub Desktop, commit your audio and other edits, then publish the repository privately. If you use the GitHub CLI and have no remote yet, run these commands in the project folder after adding your files.
 
 ```sh
 git add .
-git commit -m "Personalisasi hadiah ulang tahun"
+git commit -m "Add birthday media"
 gh auth login
 gh repo create december-bloom --private --source=. --remote=origin --push
 ```
 
-Jika aplikasi ekstraksi melewatkan folder tersembunyi `.git`, jalankan `git init -b main` sebelum langkah di atas. Untuk perubahan berikutnya, gunakan `git add .`, `git commit -m "Perbarui hadiah"`, lalu `git push`.
+If a remote already exists, commit your changes and use `git push`. Deploy the website files from the repository root using your chosen host. Never upload the hidden `.git` directory as web content.
 
-**GitHub Pages** dapat membuat isi situs tersedia untuk publik, termasuk saat repositori privat. Di GitHub Free, Pages membutuhkan repo publik. Gunakan hosting dengan autentikasi jika hadiah hanya boleh dilihat penerima. Kalau kamu memang siap menayangkannya dan repositorimu mendukung Pages, pilih **Settings → Pages → Deploy from a branch → main → / (root) → Save**. Buka alamat yang ditampilkan di Pages setelah proses selesai. Coba sekali dari HP sebelum membagikannya.
-
-- [Panduan sumber publikasi GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
-- [Panduan membuat repo dengan GitHub CLI](https://cli.github.com/manual/gh_repo_create)
-
-## Isi proyek
-
-- `index.html` berisi struktur layar.
-- `personal.js` menyimpan teks, kode, foto, serta pengaturan audio.
-- `style.css` memuat gaya responsif, transisi surat dan animasi.
-- `garden.js` menggambar kelopak, cabang, daun dan efek bunga mekar dengan SVG.
-- `art.js` menggambar buket, kue dan stoples.
-- `app.js` mengatur navigasi, pemutar, mikrofon, dialog foto dan sensor gerak.
-- `assets/` berisi ilustrasi dan tekstur. `media/` disediakan untuk fotomu dan musikmu.
-- `fonts/` menyertakan Cormorant Garamond, DM Sans dan Caveat beserta lisensi SIL Open Font License.
+The included Cormorant Garamond, DM Sans and Caveat fonts have their SIL Open Font License files in `fonts/`.
