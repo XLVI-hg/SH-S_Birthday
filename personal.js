@@ -16,10 +16,11 @@ window.HADIAH = {
   ],
   surat: {
     salam: "Hi, Syence.",
-    paragraf: [
+  paragraf: [
       "Of all the dates in December, the 23rd is the one I never forget. Happy 23rd birthday. I hope today is gentle with you, and that you get to spend it exactly the way you want. Merry Christmas and a happy New Year too. I hope this year is a good one for you, and that the years after it are even better.",
       "Please don't forget to eat properly and take care of your health. It's a small thing, but it matters to me.",
-      "Thank you for all the memories we shared. Some of them I will keep for a long time, and I'm grateful for every one of them.",
+      "Thank you for all the memories we shared. Some of them I will keep for a long time, and I'm grateful for every one of them. I always cherished every moment when it came to talking to you—whether it was texting, calling, or meeting in person, every second and every part of it meant so much to me. Please remember the first time we did anything together.",
+      "In my head, I had already built our future together, imagining you in a white dress beside me with a small family of our own. You know I'm a family-oriented man, and yes, it was all for you. I wanted to be your family, and for you to be mine—while still giving you all the freedom you wanted.",
       "I'm sorry for the mistakes I made, for the harsh words and the times I treated you badly. You deserved better in those moments, and I'm still learning from them.",
       "I also hope you know this: I was sincere. I cared about you and I took us seriously, even when I didn't show it perfectly. It wasn't always easy for either of us, and I'm not writing this to blame anyone.",
       "I wish you happiness, luck, good health, calm, and the sense of freedom you have always wanted. And if one day we've both grown into better versions of ourselves and our paths cross again, I would be glad."
