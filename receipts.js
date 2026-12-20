@@ -209,8 +209,9 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   document.addEventListener('keydown',guard,true);
   choice.addEventListener('close',()=>document.removeEventListener('keydown',guard,true),{once:true});
-  $('#receiptNo').onclick=()=>choice.close();
-  $('#receiptYes').onclick=()=>{choice.close();start()};
+  const no=$('#receiptNo'), yes=$('#receiptYes');
+  if(no)no.onclick=()=>choice.close();
+  if(yes)yes.onclick=()=>{choice.close();start()};
   const blossom=document.querySelector('#lock .crest svg');
   if(blossom)choice.querySelector('.receiptBloom').append(blossom.cloneNode(true));
   choice.showModal();
